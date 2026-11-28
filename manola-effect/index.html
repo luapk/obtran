@@ -11,326 +11,390 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg-deep:#ffffff;
-  --bg-glass:rgba(0,0,0,.025);
-  --bg-glass-hover:rgba(0,0,0,.045);
-  --bg-glass-solid:rgba(0,0,0,.055);
-  --bg-input:rgba(0,0,0,.035);
-  --border-glass:rgba(0,0,0,.08);
-  --border-glass-hover:rgba(0,0,0,.14);
-  --border-accent:rgba(107,92,231,.2);
-  --text-1:#0e0e18;--text-2:#6b6b80;--text-3:#a0a0b4;
-  --accent:#6b5ce7;--accent-hover:#8070f0;--accent-dim:rgba(107,92,231,.08);--accent-glow:rgba(107,92,231,.2);
-  --thread-a:#4a6ae5;--thread-b:#e54a6a;--thread-c:#1aad6a;--thread-d:#d4862a;
-  --danger:#dc2626;--danger-dim:rgba(220,38,38,.08);
-  --success:#16a34a;
-  --radius:8px;--radius-lg:14px;--radius-xl:20px;
-  --sidebar-w:72px;--sidebar-open:240px;--panel-w:420px;
+  --white:#ffffff;
+  --black:#000000;
+  --red:#ff2d2d;
+  --yellow:#ffe600;
+  --green:#00ff88;
+  --blue:#0055ff;
+  --grey:#999;
+  --grey-light:#ccc;
+  --grey-bg:#f5f5f5;
+  --border:2px solid #000;
+  --border-thin:1px solid #000;
   --font:Inter,system-ui,-apple-system,sans-serif;
   --mono:'JetBrains Mono',monospace;
   --script:'Courier Prime',monospace;
-  --blur:20px;
-  --glass-shadow:0 4px 24px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.7);
+  --thread-a:#ff2d2d;
+  --thread-b:#ffe600;
+  --thread-c:#00ff88;
+  --thread-d:#0055ff;
+  --panel-w:440px;
 }
 html{height:100%}
-body{font-family:var(--font);font-size:14px;line-height:1.55;color:var(--text-1);background:var(--bg-deep);height:100%;overflow:hidden;display:flex;position:relative}
-body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(ellipse 80% 60% at 15% 20%,rgba(107,92,231,.06),transparent),
-    radial-gradient(ellipse 60% 50% at 85% 75%,rgba(74,106,229,.05),transparent),
-    radial-gradient(ellipse 50% 40% at 50% 50%,rgba(140,120,220,.04),transparent);
+body{font-family:var(--font);font-size:14px;line-height:1.5;color:var(--black);background:var(--white);height:100%;overflow:hidden;display:flex;flex-direction:column}
+a{color:var(--black);text-decoration:underline}
+a:hover{color:var(--red)}
+::selection{background:var(--yellow);color:var(--black)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--white)}
+::-webkit-scrollbar-thumb{background:var(--black)}
+
+/* --- Top Nav --- */
+#topnav{
+  display:flex;align-items:stretch;border-bottom:var(--border);
+  background:var(--white);z-index:20;flex-shrink:0;height:52px;
 }
-a{color:var(--accent);text-decoration:none}
-a:hover{color:var(--accent-hover)}
-::selection{background:var(--accent);color:var(--bg-deep)}
-::-webkit-scrollbar{width:5px;height:5px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(0,0,0,.08);border-radius:3px}
-::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.18)}
-
-/* --- TDR Typography --- */
-.tdr-hero{font-size:clamp(40px,6vw,64px);font-weight:900;letter-spacing:-0.04em;line-height:.95}
-.tdr-title{font-size:32px;font-weight:800;letter-spacing:-0.02em;line-height:1.1}
-.tdr-section{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--text-2)}
-.tdr-label{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--text-3)}
-.tdr-mono{font-family:var(--mono);font-size:11px;font-weight:500}
-.tdr-counter{font-size:72px;font-weight:900;letter-spacing:-0.04em;line-height:1;color:rgba(0,0,0,.04)}
-.tdr-stat{font-size:40px;font-weight:800;letter-spacing:-0.03em;color:var(--accent);line-height:1}
-.tdr-stat-label{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);margin-top:4px}
-
-/* --- Glass Panel --- */
-.glass{background:var(--bg-glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));border:1px solid var(--border-glass);border-radius:var(--radius-lg);box-shadow:var(--glass-shadow)}
-.glass:hover{border-color:var(--border-glass-hover)}
-.glass-solid{background:var(--bg-glass-solid);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));border:1px solid var(--border-glass);border-radius:var(--radius-lg)}
-
-/* --- Sidebar --- */
-#sidebar{
-  width:var(--sidebar-w);min-width:var(--sidebar-w);height:100%;
-  background:rgba(255,255,255,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
-  border-right:1px solid var(--border-glass);
-  display:flex;flex-direction:column;z-index:20;
-  transition:width .3s cubic-bezier(.4,0,.2,1),min-width .3s cubic-bezier(.4,0,.2,1);
-  overflow:hidden;position:relative;
+.nav-brand{
+  display:flex;align-items:center;gap:10px;padding:0 20px;
+  border-right:var(--border);font-weight:900;font-size:15px;
+  letter-spacing:-0.02em;white-space:nowrap;cursor:pointer;
 }
-#sidebar:hover{width:var(--sidebar-open);min-width:var(--sidebar-open)}
-.sidebar-logo{padding:20px 0 16px;border-bottom:1px solid var(--border-glass);display:flex;align-items:center;gap:12px;height:64px;min-height:64px;overflow:hidden;padding-left:22px}
-.sidebar-logo .logo-mark{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--accent),#7b6bcc);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:900;color:var(--bg-deep);flex-shrink:0}
-.sidebar-logo .logo-text{white-space:nowrap;opacity:0;transition:opacity .2s .1s}
-#sidebar:hover .logo-text{opacity:1}
-.sidebar-logo h1{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-1)}
-.sidebar-logo span{font-family:var(--mono);font-size:9px;color:var(--text-3);display:block;margin-top:2px;letter-spacing:.12em;text-transform:uppercase}
-.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;overflow-x:hidden}
+.nav-brand .mark{
+  width:28px;height:28px;background:var(--black);color:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;font-weight:900;
+}
+.nav-brand small{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--grey);letter-spacing:.12em;text-transform:uppercase;display:block;margin-top:1px}
+.nav-items{display:flex;align-items:stretch;flex:1;overflow-x:auto}
 .nav-item{
-  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius);
-  color:var(--text-2);cursor:pointer;font-size:13px;font-weight:600;
-  transition:all .2s;white-space:nowrap;position:relative;
-  min-height:42px;
+  display:flex;align-items:center;padding:0 18px;
+  border-right:var(--border-thin);
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;
+  color:var(--black);
 }
-.nav-item:hover{background:rgba(0,0,0,.04);color:var(--text-1)}
-.nav-item.active{color:var(--accent)}
-.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--accent);border-radius:0 2px 2px 0}
-.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-left:2px}
-.nav-item .nav-label{opacity:0;transition:opacity .2s .1s}
-#sidebar:hover .nav-label{opacity:1}
-.nav-divider{height:1px;background:var(--border-glass);margin:8px 14px}
-.sidebar-footer{padding:14px 22px;border-top:1px solid var(--border-glass);font-family:var(--mono);font-size:9px;color:var(--text-3);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .2s .1s}
-#sidebar:hover .sidebar-footer{opacity:1}
+.nav-item:hover{background:var(--grey-bg)}
+.nav-item.active{background:var(--black);color:var(--white)}
+.nav-item.accent{background:var(--red);color:var(--white);border-color:var(--red)}
+.nav-item.accent:hover{background:#cc0000}
+.nav-cta{
+  display:flex;align-items:center;padding:0 20px;margin-left:auto;
+  background:var(--yellow);font-family:var(--mono);font-size:11px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
+  border-left:var(--border);white-space:nowrap;transition:background .15s;
+}
+.nav-cta:hover{background:#e6cf00}
+.nav-cta svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;margin-left:8px}
+
+/* --- Mobile nav toggle --- */
+#nav-toggle{display:none;align-items:center;justify-content:center;width:52px;border-left:var(--border);cursor:pointer;background:var(--white)}
+#nav-toggle span{display:block;width:20px;height:2px;background:var(--black);position:relative}
+#nav-toggle span::before,#nav-toggle span::after{content:'';position:absolute;width:20px;height:2px;background:var(--black);left:0}
+#nav-toggle span::before{top:-6px}
+#nav-toggle span::after{top:6px}
 
 /* --- Main --- */
-#main{flex:1;height:100%;overflow-y:auto;padding:0;position:relative;z-index:1}
-.view{padding:36px 40px;max-width:1200px;min-height:100%}
-.view-wide{max-width:none}
+#main{flex:1;height:0;overflow-y:auto;position:relative}
+.view{padding:0;min-height:100%}
+
+/* --- Brutalist grid helpers --- */
+.b-grid{display:grid;border:var(--border)}
+.b-cell{border:var(--border-thin);padding:20px;position:relative}
+.b-cell-header{border-bottom:var(--border);padding:14px 20px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:var(--grey-bg)}
+
+/* --- Typography --- */
+.t-massive{font-size:clamp(48px,8vw,96px);font-weight:900;letter-spacing:-0.04em;line-height:.88}
+.t-hero{font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:-0.03em;line-height:.92}
+.t-title{font-size:24px;font-weight:900;letter-spacing:-0.02em;line-height:1.1}
+.t-section{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.t-label{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--grey)}
+.t-mono{font-family:var(--mono);font-size:11px;font-weight:500}
+.t-num{font-size:64px;font-weight:900;letter-spacing:-0.04em;line-height:1}
+.t-stat{font-size:48px;font-weight:900;letter-spacing:-0.03em;line-height:1}
+.t-prompt{color:var(--grey-light);font-size:13px;font-style:italic}
 
 /* --- Buttons --- */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius);font-size:12px;font-weight:600;border:none;cursor:pointer;transition:all .2s;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
-.btn-primary{background:var(--accent);color:var(--bg-deep)}
-.btn-primary:hover{background:var(--accent-hover);box-shadow:0 0 20px var(--accent-glow)}
-.btn-ghost{background:transparent;color:var(--text-2);border:1px solid var(--border-glass-hover)}
-.btn-ghost:hover{background:rgba(0,0,0,.04);color:var(--text-1);border-color:rgba(0,0,0,.12)}
-.btn-danger{background:var(--danger-dim);color:var(--danger);border:1px solid transparent}
-.btn-danger:hover{border-color:var(--danger)}
-.btn-sm{padding:6px 12px;font-size:11px}
-.btn-icon{padding:6px;border-radius:var(--radius);background:transparent;border:none;color:var(--text-3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .2s}
-.btn-icon:hover{background:rgba(0,0,0,.05);color:var(--text-1)}
-.btn-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;
+  border:var(--border);cursor:pointer;transition:all .15s;
+}
+.btn-black{background:var(--black);color:var(--white)}
+.btn-black:hover{background:var(--red);border-color:var(--red)}
+.btn-white{background:var(--white);color:var(--black)}
+.btn-white:hover{background:var(--grey-bg)}
+.btn-red{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn-red:hover{background:#cc0000}
+.btn-yellow{background:var(--yellow);color:var(--black);border-color:var(--yellow)}
+.btn-sm{padding:7px 14px;font-size:10px}
+.btn-icon{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:var(--border-thin);background:var(--white);cursor:pointer;transition:all .15s}
+.btn-icon:hover{background:var(--black);color:var(--white)}
+.btn-icon:hover svg{stroke:var(--white)}
+.btn-icon svg{width:16px;height:16px;stroke:var(--black);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
 
 /* --- Forms --- */
 .field{margin-bottom:18px}
-.field label{display:block;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--text-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.18em}
+.field label{display:block;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--grey);margin-bottom:6px;text-transform:uppercase;letter-spacing:.18em}
 input[type=text],input[type=number],textarea,select{
-  width:100%;padding:10px 12px;
-  background:var(--bg-input);border:1px solid var(--border-glass);border-radius:var(--radius);
-  color:var(--text-1);font-size:13px;font-family:var(--font);line-height:1.5;outline:none;
-  transition:all .2s;
+  width:100%;padding:10px 14px;
+  background:var(--white);border:var(--border-thin);
+  color:var(--black);font-size:13px;font-family:var(--font);line-height:1.5;outline:none;
+  transition:border-color .15s;
 }
-input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+input:focus,textarea:focus,select:focus{border-color:var(--red);border-width:2px;padding:9px 13px}
 textarea{resize:vertical;min-height:60px}
 select{cursor:pointer}
-.inline-edit{background:transparent;border:1px solid transparent;padding:4px 8px;border-radius:var(--radius);transition:all .2s}
-.inline-edit:hover{border-color:var(--border-glass-hover)}
-.inline-edit:focus{background:var(--bg-input);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.inline-edit{background:transparent;border:1px solid transparent;padding:4px 8px;transition:all .15s}
+.inline-edit:hover{border-color:var(--grey-light)}
+.inline-edit:focus{background:var(--white);border:2px solid var(--black);padding:3px 7px}
+
+/* --- Placeholder image --- */
+.placeholder-img{
+  background:var(--grey-bg);border:var(--border-thin);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--grey);
+  overflow:hidden;
+}
 
 /* --- Dashboard --- */
-.series-header{margin-bottom:36px}
-.series-title{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-0.03em;color:var(--text-1);width:100%;line-height:1.1}
-.series-logline{font-size:15px;color:var(--text-2);width:100%;margin-top:8px;min-height:24px}
-.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:32px}
-.stat-card{padding:20px;position:relative;overflow:hidden}
-.stat-card .tdr-counter{position:absolute;right:12px;top:-8px}
-.episode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
-.ep-card{padding:18px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
-.ep-card:hover{transform:translateY(-2px);border-color:var(--border-glass-hover);box-shadow:0 12px 40px rgba(0,0,0,.08)}
-.ep-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .25s}
-.ep-card:hover::after{opacity:.6}
-.ep-num{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.18em}
-.ep-title{font-size:16px;font-weight:700;margin-top:6px;min-height:22px;letter-spacing:-0.01em}
-.ep-allegory{font-size:12px;color:var(--text-2);margin-top:8px;min-height:18px;font-style:italic;opacity:.8}
-.ep-meta{display:flex;align-items:center;gap:8px;margin-top:12px}
-.ep-status{font-family:var(--mono);font-size:9px;padding:3px 10px;border-radius:20px;background:rgba(0,0,0,.05);color:var(--text-2);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
-.ep-cards-count{font-family:var(--mono);font-size:9px;color:var(--text-3);letter-spacing:.1em}
-.ep-add{border:1px dashed var(--border-glass-hover);background:transparent;display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--text-3);font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;border-radius:var(--radius-lg);letter-spacing:.08em;text-transform:uppercase;transition:all .25s}
-.ep-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.dash-hero{border-bottom:var(--border);padding:40px;display:flex;gap:40px;align-items:flex-start}
+.dash-hero-text{flex:1}
+.dash-hero-img{width:340px;height:220px;flex-shrink:0}
+.series-title-input{font-size:clamp(32px,5vw,56px);font-weight:900;letter-spacing:-0.03em;line-height:.92;width:100%;border:none;background:transparent;color:var(--black);outline:none}
+.series-title-input::placeholder{color:var(--grey-light)}
+.series-logline-input{font-size:15px;width:100%;border:none;background:transparent;color:var(--grey);outline:none;margin-top:12px;min-height:24px}
+.series-logline-input::placeholder{color:var(--grey-light)}
+
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:var(--border)}
+.dash-stat{padding:20px 24px;border-right:var(--border-thin);position:relative}
+.dash-stat:last-child{border-right:none}
+.dash-stat .t-num{color:var(--black)}
+.dash-stat .t-label{margin-top:4px}
+
+.dash-banner{display:flex;border-bottom:var(--border)}
+.dash-banner-text{flex:1;padding:14px 24px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center}
+.dash-banner-cta{padding:14px 24px;background:var(--yellow);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;cursor:pointer;border-left:var(--border)}
+
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.ep-card{padding:24px;border:var(--border-thin);cursor:pointer;transition:background .15s;position:relative;display:flex;gap:16px}
+.ep-card:hover{background:var(--grey-bg)}
+.ep-num-big{font-size:48px;font-weight:900;letter-spacing:-0.03em;line-height:1;color:var(--black);flex-shrink:0}
+.ep-card-body{flex:1;min-width:0}
+.ep-card-title{font-size:16px;font-weight:800;letter-spacing:-0.01em}
+.ep-card-allegory{font-size:12px;color:var(--grey);margin-top:4px}
+.ep-card-status{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:9px;padding:4px 10px;border:1px solid var(--black);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.ep-card-img{width:100%;height:80px;margin-top:12px}
+
+.arc-section{border-top:var(--border);padding:32px 40px}
 
 /* --- Storyboard --- */
-.sb-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
-.sb-back{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;color:var(--text-3);cursor:pointer;margin-bottom:8px;letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
-.sb-back:hover{color:var(--accent)}
-.sb-back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
-.sb-title{font-size:24px;font-weight:800;letter-spacing:-0.02em}
-.sb-ep-fields{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.sb-ep-fields .field{margin-bottom:0;flex:1;min-width:200px}
-.sb-grid{display:grid;gap:1px;background:var(--border-glass);border:1px solid var(--border-glass);border-radius:var(--radius-lg);overflow:hidden}
-.sb-corner{background:rgba(240,240,248,.9);backdrop-filter:blur(10px);padding:12px;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.16em;display:flex;align-items:center;justify-content:center}
-.sb-act-header{background:rgba(240,240,248,.9);backdrop-filter:blur(10px);padding:12px 14px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--text-2);text-align:center;text-transform:uppercase;letter-spacing:.14em}
-.sb-thread-label{background:rgba(240,240,248,.9);backdrop-filter:blur(10px);padding:12px 14px;font-family:var(--mono);font-size:11px;font-weight:700;display:flex;align-items:flex-start;justify-content:center;writing-mode:horizontal-tb;min-width:50px;letter-spacing:.08em}
-.sb-thread-label.thread-a{color:var(--thread-a)}
-.sb-thread-label.thread-b{color:var(--thread-b)}
-.sb-thread-label.thread-c{color:var(--thread-c)}
-.sb-thread-label.thread-d{color:var(--thread-d)}
-.sb-cell{background:rgba(245,245,252,.7);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px}
-.sb-cell .add-card{opacity:0;transition:opacity .2s;margin-top:auto}
+.sb-topbar{display:flex;align-items:center;border-bottom:var(--border);flex-wrap:wrap}
+.sb-topbar-left{display:flex;align-items:center;flex:1;min-width:0}
+.sb-back{display:flex;align-items:center;gap:4px;padding:0 16px;height:48px;border-right:var(--border-thin);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .15s;white-space:nowrap}
+.sb-back:hover{background:var(--grey-bg)}
+.sb-back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
+.sb-ep-label{padding:0 16px;height:48px;display:flex;align-items:center;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-right:var(--border-thin);white-space:nowrap;background:var(--red);color:var(--white)}
+.sb-ep-title{padding:0 16px;height:48px;display:flex;align-items:center;font-size:18px;font-weight:800;letter-spacing:-0.01em;flex:1;min-width:0}
+.sb-ep-title input{font-size:18px;font-weight:800;letter-spacing:-0.01em;border:none;background:transparent;outline:none;width:100%}
+.sb-ep-title input::placeholder{color:var(--grey-light)}
+.sb-nav-btns{display:flex;border-left:var(--border-thin)}
+.sb-nav-btns button{height:48px;padding:0 16px;border:none;border-left:var(--border-thin);background:var(--white);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .15s}
+.sb-nav-btns button:first-child{border-left:none}
+.sb-nav-btns button:hover:not(:disabled){background:var(--grey-bg)}
+.sb-nav-btns button:disabled{color:var(--grey-light);cursor:default}
+
+.sb-fields{display:flex;border-bottom:var(--border)}
+.sb-field{flex:1;padding:12px 16px;border-right:var(--border-thin)}
+.sb-field:last-child{border-right:none}
+.sb-field label{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:4px}
+.sb-field input{border:none;background:transparent;font-size:13px;width:100%;outline:none;padding:2px 0}
+.sb-field input::placeholder{color:var(--grey-light)}
+
+.sb-grid{display:grid;gap:0;border-bottom:var(--border)}
+.sb-corner{background:var(--black);color:var(--white);padding:12px;font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;display:flex;align-items:center;justify-content:center;border:var(--border-thin)}
+.sb-scene-header{background:var(--grey-bg);padding:12px 14px;font-family:var(--mono);font-size:10px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:.12em;border:var(--border-thin)}
+.sb-thread-label{padding:12px 14px;font-family:var(--mono);font-size:11px;font-weight:700;display:flex;align-items:flex-start;justify-content:center;min-width:50px;letter-spacing:.06em;border:var(--border-thin)}
+.sb-thread-label.thread-a{background:var(--thread-a);color:var(--white)}
+.sb-thread-label.thread-b{background:var(--thread-b);color:var(--black)}
+.sb-thread-label.thread-c{background:var(--thread-c);color:var(--black)}
+.sb-thread-label.thread-d{background:var(--thread-d);color:var(--white)}
+.sb-cell{padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px;border:var(--border-thin);background:var(--white)}
+.sb-cell .add-card{opacity:0;transition:opacity .15s;margin-top:auto}
 .sb-cell:hover .add-card{opacity:1}
 
+.sb-notes{border-top:var(--border);padding:20px 24px}
+
 /* --- Story Card --- */
-.s-card{background:var(--bg-glass);backdrop-filter:blur(12px);border:1px solid var(--border-glass);border-radius:var(--radius);padding:10px 12px;cursor:grab;transition:all .2s;border-left:3px solid var(--border-glass)}
-.s-card:hover{border-color:var(--border-glass-hover);background:var(--bg-glass-hover)}
+.s-card{background:var(--white);border:var(--border-thin);padding:10px 12px;cursor:grab;transition:all .15s;border-left:4px solid var(--grey-light)}
+.s-card:hover{background:var(--grey-bg)}
 .s-card.thread-a{border-left-color:var(--thread-a)}
 .s-card.thread-b{border-left-color:var(--thread-b)}
 .s-card.thread-c{border-left-color:var(--thread-c)}
 .s-card.thread-d{border-left-color:var(--thread-d)}
 .s-card-title{font-size:13px;font-weight:700;margin-bottom:3px}
-.s-card-preview{font-size:12px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.s-card-heading{font-family:var(--mono);font-size:9px;color:var(--text-3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.1em}
+.s-card-preview{font-size:12px;color:var(--grey);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-card-heading{font-family:var(--mono);font-size:9px;color:var(--grey);margin-bottom:4px;text-transform:uppercase;letter-spacing:.1em}
 .s-card-footer{display:flex;align-items:center;gap:4px;margin-top:6px}
 .theme-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.s-card-dur{font-family:var(--mono);font-size:9px;color:var(--text-3);margin-left:auto;letter-spacing:.06em}
+.s-card-dur{font-family:var(--mono);font-size:9px;color:var(--grey);margin-left:auto;letter-spacing:.06em}
 .s-card.sortable-ghost{opacity:.3}
-.s-card.sortable-chosen{box-shadow:0 8px 32px rgba(0,0,0,.12)}
-.add-card{padding:6px 10px;font-family:var(--mono);font-size:10px;color:var(--text-3);background:transparent;border:1px dashed var(--border-glass-hover);border-radius:var(--radius);cursor:pointer;text-align:center;transition:all .2s;width:100%;letter-spacing:.06em;text-transform:uppercase}
-.add-card:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.s-card.sortable-chosen{box-shadow:4px 4px 0 var(--black)}
+.add-card{padding:6px 10px;font-family:var(--mono);font-size:10px;color:var(--grey);background:transparent;border:1px dashed var(--grey-light);cursor:pointer;text-align:center;transition:all .15s;width:100%;letter-spacing:.06em;text-transform:uppercase}
+.add-card:hover{border-color:var(--red);color:var(--red);background:rgba(255,45,45,.04)}
 
 /* --- Side Panel --- */
-#panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.2);backdrop-filter:blur(4px);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+#panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 #panel-overlay.open{opacity:1;pointer-events:all}
-#panel{position:fixed;top:0;right:0;width:var(--panel-w);max-width:90vw;height:100%;background:rgba(255,255,255,.95);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-left:1px solid var(--border-glass);z-index:31;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+#panel{position:fixed;top:0;right:0;width:var(--panel-w);max-width:90vw;height:100%;background:var(--white);border-left:var(--border);z-index:31;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
 #panel.open{transform:translateX(0)}
-.panel-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border-glass)}
-.panel-head h3{font-size:14px;font-weight:700;letter-spacing:-0.01em}
-.panel-body{flex:1;overflow-y:auto;padding:22px}
-.panel-foot{padding:14px 22px;border-top:1px solid var(--border-glass);display:flex;gap:8px;justify-content:space-between}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:var(--border);background:var(--black);color:var(--white)}
+.panel-head h3{font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.panel-head .btn-icon{border-color:rgba(255,255,255,.3);color:var(--white)}
+.panel-head .btn-icon svg{stroke:var(--white)}
+.panel-head .btn-icon:hover{background:var(--white);color:var(--black)}
+.panel-head .btn-icon:hover svg{stroke:var(--black)}
+.panel-body{flex:1;overflow-y:auto;padding:20px}
+.panel-foot{padding:14px 20px;border-top:var(--border);display:flex;gap:8px;justify-content:space-between}
 
 /* --- Characters --- */
-.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.char-card{padding:20px;cursor:pointer;transition:all .25s}
-.char-card:hover{transform:translateY(-2px);border-color:var(--border-glass-hover)}
-.char-avatar{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.04);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--text-3);margin-bottom:12px;overflow:hidden;border:1px solid var(--border-glass)}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.char-card{padding:24px;border:var(--border-thin);cursor:pointer;transition:background .15s}
+.char-card:hover{background:var(--grey-bg)}
+.char-avatar{width:64px;height:64px;background:var(--grey-bg);border:var(--border-thin);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:var(--grey);margin-bottom:14px;overflow:hidden}
 .char-avatar img{width:100%;height:100%;object-fit:cover}
-.char-name{font-size:16px;font-weight:700;letter-spacing:-0.01em}
-.char-desc{font-size:12px;color:var(--text-2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.char-eps{font-family:var(--mono);font-size:9px;color:var(--text-3);margin-top:10px;letter-spacing:.1em;text-transform:uppercase}
-.char-add{border:1px dashed var(--border-glass-hover);background:transparent;display:flex;align-items:center;justify-content:center;min-height:160px;color:var(--text-3);font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;border-radius:var(--radius-lg);letter-spacing:.08em;text-transform:uppercase;transition:all .25s}
-.char-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.char-name{font-size:18px;font-weight:800;letter-spacing:-0.01em}
+.char-desc{font-size:12px;color:var(--grey);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.char-eps{font-family:var(--mono);font-size:9px;color:var(--grey);margin-top:10px;letter-spacing:.1em;text-transform:uppercase}
+.char-add{border:2px dashed var(--grey-light);background:transparent;display:flex;align-items:center;justify-content:center;min-height:180px;color:var(--grey);font-family:var(--mono);font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .15s}
+.char-add:hover{border-color:var(--red);color:var(--red)}
+
+/* --- Sandbox --- */
+.sandbox-header{display:flex;align-items:center;border-bottom:var(--border)}
+.sandbox-header select{border:none;border-left:var(--border-thin);height:48px;padding:0 16px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--white);cursor:pointer;outline:none}
+.sandbox-board{padding:24px;min-height:calc(100vh - 160px)}
+.sandbox-cards{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.sandbox-cards .s-card{width:220px;flex-shrink:0}
 
 /* --- Research --- */
-.research-list{display:flex;flex-direction:column;gap:10px}
-.research-item{padding:18px;cursor:pointer;transition:all .25s}
-.research-item:hover{transform:translateY(-1px);border-color:var(--border-glass-hover)}
-.research-type{font-family:var(--mono);font-size:9px;padding:3px 10px;border-radius:20px;background:rgba(0,0,0,.05);color:var(--text-2);font-weight:600;text-transform:uppercase;letter-spacing:.12em;display:inline-block;margin-bottom:8px}
-.research-title{font-size:16px;font-weight:700;letter-spacing:-0.01em}
-.research-synopsis{font-size:13px;color:var(--text-2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.research-list{display:flex;flex-direction:column}
+.research-item{padding:20px 24px;border-bottom:var(--border-thin);cursor:pointer;transition:background .15s;display:flex;gap:20px;align-items:flex-start}
+.research-item:hover{background:var(--grey-bg)}
+.research-num{font-size:32px;font-weight:900;letter-spacing:-0.02em;color:var(--grey-light);flex-shrink:0;width:48px}
+.research-type{font-family:var(--mono);font-size:9px;padding:4px 10px;border:1px solid var(--black);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:inline-block;margin-bottom:8px}
+.research-title{font-size:16px;font-weight:800;letter-spacing:-0.01em}
+.research-synopsis{font-size:13px;color:var(--grey);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* --- Themes --- */
-.theme-list{display:flex;flex-direction:column;gap:8px}
-.theme-row{display:flex;align-items:center;gap:14px;padding:12px 16px;transition:all .2s}
-.theme-row:hover{background:var(--bg-glass-hover)}
-.theme-swatch{width:24px;height:24px;border-radius:50%;flex-shrink:0;cursor:pointer;border:2px solid transparent;transition:all .2s}
-.theme-swatch:hover{border-color:rgba(0,0,0,.3)}
-.theme-name-input{background:transparent;border:none;color:var(--text-1);font-size:14px;font-weight:600;flex:1;padding:2px 6px;outline:none;font-family:var(--font);transition:all .2s;border-radius:var(--radius)}
-.theme-name-input:focus{background:var(--bg-input);box-shadow:0 0 0 2px var(--accent-dim)}
-.theme-desc{flex:2;font-size:12px;color:var(--text-2)}
+.theme-list{display:flex;flex-direction:column}
+.theme-row{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:var(--border-thin);transition:background .15s}
+.theme-row:hover{background:var(--grey-bg)}
+.theme-swatch{width:24px;height:24px;flex-shrink:0;cursor:pointer;border:var(--border-thin);transition:all .15s}
+.theme-swatch:hover{transform:scale(1.2)}
+.theme-name-input{background:transparent;border:none;color:var(--black);font-size:14px;font-weight:700;flex:1;padding:2px 6px;outline:none;font-family:var(--font);transition:all .15s}
+.theme-name-input:focus{background:var(--grey-bg);outline:2px solid var(--black)}
+.theme-desc{flex:2;font-size:12px;color:var(--grey)}
 
 /* --- Settings --- */
-.settings-section{padding:24px;margin-bottom:16px}
-.settings-section h3{margin-bottom:16px;font-size:16px;font-weight:700;letter-spacing:-0.01em}
-.counter{display:flex;align-items:center;gap:12px}
-.counter button{width:36px;height:36px;border-radius:var(--radius);background:rgba(0,0,0,.04);border:1px solid var(--border-glass);color:var(--text-1);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-family:var(--mono)}
-.counter button:hover{background:rgba(0,0,0,.08);border-color:var(--border-glass-hover)}
-.counter span{font-size:28px;font-weight:800;min-width:44px;text-align:center;letter-spacing:-0.02em}
+.settings-section{padding:28px 40px;border-bottom:var(--border)}
+.settings-section h3{font-size:18px;font-weight:900;margin-bottom:16px;letter-spacing:-0.01em}
+.counter{display:flex;align-items:center;gap:0}
+.counter button{width:40px;height:40px;border:var(--border);background:var(--white);color:var(--black);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--mono);transition:background .15s}
+.counter button:hover{background:var(--black);color:var(--white)}
+.counter span{font-size:32px;font-weight:900;min-width:60px;text-align:center;letter-spacing:-0.02em;padding:0 8px}
 
 /* --- Toast --- */
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
-.toast-msg{padding:10px 18px;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border:1px solid var(--border-glass);border-radius:var(--radius);font-family:var(--mono);font-size:11px;color:var(--text-1);box-shadow:0 8px 24px rgba(0,0,0,.08);opacity:0;transform:translateY(10px);animation:toast-in .25s forwards;letter-spacing:.04em}
+.toast-msg{padding:10px 20px;background:var(--black);color:var(--white);border:var(--border);font-family:var(--mono);font-size:11px;letter-spacing:.04em;opacity:0;transform:translateY(10px);animation:toast-in .2s forwards}
 @keyframes toast-in{to{opacity:1;transform:translateY(0)}}
 
 /* --- Thread toggles --- */
-.thread-btns{display:flex;gap:4px}
-.thread-btn{padding:5px 14px;border-radius:var(--radius);font-family:var(--mono);font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--border-glass);background:transparent;color:var(--text-2);transition:all .2s;letter-spacing:.04em}
-.thread-btn:hover{background:rgba(0,0,0,.04)}
+.thread-btns{display:flex;gap:0}
+.thread-btn{padding:6px 14px;font-family:var(--mono);font-size:11px;font-weight:700;cursor:pointer;border:var(--border-thin);background:var(--white);color:var(--black);transition:all .15s;letter-spacing:.04em;margin-left:-1px}
+.thread-btn:first-child{margin-left:0}
+.thread-btn:hover{background:var(--grey-bg)}
 .thread-btn.sel-a{background:var(--thread-a);color:#fff;border-color:var(--thread-a)}
-.thread-btn.sel-b{background:var(--thread-b);color:#fff;border-color:var(--thread-b)}
-.thread-btn.sel-c{background:var(--thread-c);color:#fff;border-color:var(--thread-c)}
+.thread-btn.sel-b{background:var(--thread-b);color:#000;border-color:var(--thread-b)}
+.thread-btn.sel-c{background:var(--thread-c);color:#000;border-color:var(--thread-c)}
 .thread-btn.sel-d{background:var(--thread-d);color:#fff;border-color:var(--thread-d)}
 
 /* --- Theme tags --- */
 .theme-tags{display:flex;flex-wrap:wrap;gap:6px}
-.theme-tag{display:flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-family:var(--mono);font-size:10px;font-weight:600;cursor:pointer;border:1px solid var(--border-glass);background:transparent;color:var(--text-2);transition:all .2s;letter-spacing:.02em}
-.theme-tag:hover{background:rgba(0,0,0,.04)}
-.theme-tag.active{border-color:currentColor}
+.theme-tag{display:flex;align-items:center;gap:4px;padding:5px 12px;font-family:var(--mono);font-size:10px;font-weight:700;cursor:pointer;border:var(--border-thin);background:var(--white);color:var(--black);transition:all .15s;letter-spacing:.02em}
+.theme-tag:hover{background:var(--grey-bg)}
+.theme-tag.active{border-width:2px;padding:4px 11px}
 .theme-tag .dot{width:8px;height:8px;border-radius:50%}
 
-/* --- Loading --- */
-.loading{display:flex;align-items:center;justify-content:center;padding:60px;color:var(--text-3);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--border-glass);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin-right:10px}
-@keyframes spin{to{transform:rotate(360deg)}}
-
 /* --- Confirm dialog --- */
-.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);backdrop-filter:blur(6px);z-index:40;display:flex;align-items:center;justify-content:center}
-.confirm-box{background:rgba(255,255,255,.97);backdrop-filter:blur(30px);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:28px;max-width:380px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,.1)}
-.confirm-box p{margin-bottom:18px;font-size:14px;line-height:1.5}
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:center;justify-content:center}
+.confirm-box{background:var(--white);border:var(--border);padding:32px;max-width:400px;width:90%}
+.confirm-box p{margin-bottom:20px;font-size:14px;line-height:1.5}
 .confirm-box .actions{display:flex;gap:8px;justify-content:flex-end}
 
 /* --- Colour picker --- */
 .colour-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:8px}
-.colour-opt{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s}
-.colour-opt:hover,.colour-opt.active{border-color:#333;transform:scale(1.15)}
+.colour-opt{width:28px;height:28px;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.colour-opt:hover,.colour-opt.active{border-color:var(--black);transform:scale(1.15)}
 
 /* --- Music refs --- */
-.music-ref{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-glass)}
+.music-ref{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:var(--border-thin)}
 .music-ref:last-child{border-bottom:none}
 .music-ref input{flex:1}
 .music-ref .btn-icon{flex-shrink:0}
 
-/* --- Season arc --- */
-.arc-section{margin-top:36px}
+/* --- Loading --- */
+.loading{display:flex;align-items:center;justify-content:center;padding:60px;color:var(--grey);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--grey-light);border-top-color:var(--black);border-radius:50%;animation:spin .6s linear infinite;margin-right:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* --- Section header pattern --- */
+.section-header{display:flex;align-items:center;border-bottom:var(--border)}
+.section-header-left{padding:16px 24px;border-right:var(--border-thin)}
+.section-header-title{padding:16px 24px;flex:1}
+.section-header-title h2{font-size:24px;font-weight:900;letter-spacing:-0.02em}
+.section-header-title .t-label{margin-top:2px}
+.section-header-action{padding:16px 24px;border-left:var(--border-thin)}
 
 /* --- Responsive --- */
-@media(max-width:900px){
-  #sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);z-index:25;transition:transform .3s cubic-bezier(.4,0,.2,1);width:var(--sidebar-open)!important;min-width:var(--sidebar-open)!important}
-  #sidebar.open{transform:translateX(0)}
-  #sidebar .nav-label,#sidebar .sidebar-footer,#sidebar .logo-text{opacity:1!important}
-  .view{padding:20px 16px}
-  .sb-grid{font-size:12px}
+@media(max-width:768px){
+  .nav-items{display:none;position:absolute;top:52px;left:0;right:0;background:var(--white);border-bottom:var(--border);flex-direction:column;z-index:25}
+  .nav-items.open{display:flex}
+  .nav-item{border-right:none;border-bottom:var(--border-thin);padding:14px 20px}
+  .nav-cta{display:none}
+  #nav-toggle{display:flex}
+  .dash-hero{flex-direction:column;padding:24px}
+  .dash-hero-img{width:100%;height:160px}
+  .dash-stats{grid-template-columns:repeat(2,1fr)}
+  .ep-grid{grid-template-columns:1fr}
+  .sb-topbar{flex-direction:column}
+  .sb-topbar>*{width:100%}
+  .sb-fields{flex-direction:column}
+  .sb-field{border-right:none;border-bottom:var(--border-thin)}
+  .sb-grid{overflow-x:auto;font-size:12px}
   #panel{width:100%;max-width:100%}
-  .tdr-hero{font-size:32px}
-  .tdr-counter{font-size:48px}
-  .tdr-stat{font-size:28px}
+  .sandbox-cards .s-card{width:100%}
+  .char-grid{grid-template-columns:1fr}
+  .settings-section{padding:20px}
 }
 </style>
 </head>
 <body>
 
-<nav id="sidebar">
-  <div class="sidebar-logo">
-    <div class="logo-mark">ME</div>
-    <div class="logo-text">
-      <h1>Manola Effect</h1>
-      <span>Writers' Room</span>
+<nav id="topnav">
+  <div class="nav-brand" onclick="navigate('dashboard')">
+    <div class="mark">ME</div>
+    <div>
+      MANOLA EFFECT
+      <small>Writers' Room</small>
     </div>
   </div>
-  <div class="sidebar-nav">
-    <div class="nav-item active" data-view="dashboard">
-      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      <span class="nav-label">Dashboard</span>
-    </div>
-    <div class="nav-item" data-view="characters">
-      <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 014-4h6a4 4 0 014 4v2"/><circle cx="19" cy="7" r="2.5"/><path d="M19 15a3 3 0 013 3v3"/></svg>
-      <span class="nav-label">Characters</span>
-    </div>
-    <div class="nav-item" data-view="research">
-      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
-      <span class="nav-label">Research</span>
-    </div>
-    <div class="nav-divider"></div>
-    <div class="nav-item" data-view="themes">
-      <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12a10 10 0 005 8.66"/></svg>
-      <span class="nav-label">Themes</span>
-    </div>
-    <div class="nav-item" data-view="settings">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-      <span class="nav-label">Settings</span>
-    </div>
+  <div class="nav-items" id="nav-items">
+    <div class="nav-item active" data-view="dashboard">Dashboard</div>
+    <div class="nav-item" data-view="characters">Characters</div>
+    <div class="nav-item" data-view="sandbox">Sandbox</div>
+    <div class="nav-item" data-view="research">Research</div>
+    <div class="nav-item" data-view="themes">Themes</div>
+    <div class="nav-item" data-view="settings">Settings</div>
   </div>
-  <div class="sidebar-footer">Paul &amp; Glenn</div>
+  <div class="nav-cta" id="nav-new-ep">
+    + New Episode
+    <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+  </div>
+  <div id="nav-toggle" onclick="document.getElementById('nav-items').classList.toggle('open')"><span></span></div>
 </nav>
 
 <main id="main"></main>
@@ -355,9 +419,9 @@ const THREADS = ['A','B','C','D'];
 const THREAD_COLOURS = {A:'var(--thread-a)',B:'var(--thread-b)',C:'var(--thread-c)',D:'var(--thread-d)'};
 const STATUS_ORDER = ['outline','cards','beat_sheet','script','draft','final'];
 const COLOUR_PRESETS = [
-  '#6b5ce7','#e54a6a','#4a6ae5','#1aad6a','#d4862a',
-  '#7c3aed','#be185d','#0891b2','#c2410c','#4d7c0f',
-  '#4f46e5','#0d9488','#dc2626','#6d28d9','#a16207','#475569'
+  '#ff2d2d','#ffe600','#00ff88','#0055ff','#ff6b00',
+  '#cc00ff','#00cccc','#ff0066','#88cc00','#ff9900',
+  '#3366ff','#ff3399','#00cc66','#9933ff','#cc6600','#333333'
 ];
 
 // ===================== State =====================
@@ -487,7 +551,7 @@ function confirm(msg) {
   return new Promise(res => {
     const d = document.createElement('div');
     d.className = 'confirm-overlay';
-    d.innerHTML = `<div class="confirm-box"><p>${esc(msg)}</p><div class="actions"><button class="btn btn-ghost" data-r="0">Cancel</button><button class="btn btn-danger" data-r="1">Delete</button></div></div>`;
+    d.innerHTML = `<div class="confirm-box"><p>${esc(msg)}</p><div class="actions"><button class="btn btn-white" data-r="0">Cancel</button><button class="btn btn-red" data-r="1">Delete</button></div></div>`;
     document.body.appendChild(d);
     d.querySelectorAll('button').forEach(b => b.onclick = () => { d.remove(); res(b.dataset.r === '1'); });
   });
@@ -522,6 +586,7 @@ function handleRoute() {
   currentParams = { id: rest[0] };
 
   $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === currentView));
+  $('#nav-items').classList.remove('open');
 
   closePanel();
   renderView();
@@ -538,6 +603,7 @@ async function renderView() {
     case 'storyboard': await renderStoryboard(currentParams.id); break;
     case 'characters': renderCharacters(); break;
     case 'character': await renderCharacterDetail(currentParams.id); break;
+    case 'sandbox': renderSandbox(); break;
     case 'research': renderResearch(); break;
     case 'themes': renderThemes(); break;
     case 'settings': renderSettings(); break;
@@ -556,59 +622,69 @@ function renderDashboard() {
   const themeCount = S.themes.length;
   const resCount = S.research.length;
 
-  const episodeCards = S.episodes.map(ep => `
-    <div class="ep-card glass" data-ep="${ep.id}">
-      <div class="ep-num">Episode ${ep.number}</div>
-      <div class="ep-title">${esc(ep.title) || '<span style="color:var(--text-3)">Untitled</span>'}</div>
-      <div class="ep-allegory">${esc(ep.allegory_source) || ''}</div>
-      <div class="ep-meta">
-        <span class="ep-status">${ep.status || 'outline'}</span>
+  const episodeCards = S.episodes.map((ep, i) => `
+    <div class="ep-card" data-ep="${ep.id}">
+      <div class="ep-num-big">${String(ep.number).padStart(2,'0')}</div>
+      <div class="ep-card-body">
+        <div class="ep-card-title">${esc(ep.title) || '<span class="t-prompt">Untitled episode</span>'}</div>
+        <div class="ep-card-allegory">${esc(ep.allegory_source) || '<span class="t-prompt">Add an allegory source</span>'}</div>
+        <div class="ep-card-status">${ep.status || 'outline'}</div>
+        <div class="placeholder-img ep-card-img">Episode ${ep.number} image</div>
       </div>
     </div>
   `).join('');
 
   $('#main').innerHTML = `
     <div class="view">
-      <div class="series-header">
-        <input class="series-title inline-edit" value="${esc(s.title)}" data-field="title" placeholder="Series Title">
-        <textarea class="series-logline inline-edit" data-field="logline" placeholder="One-line premise for the series..." rows="1">${esc(s.logline || '')}</textarea>
+      <div class="dash-hero">
+        <div class="dash-hero-text">
+          <input class="series-title-input" value="${esc(s.title)}" data-field="title" placeholder="Series Title">
+          <textarea class="series-logline-input" data-field="logline" placeholder="One or two lines describing the premise of the series..." rows="2">${esc(s.logline || '')}</textarea>
+          <div style="margin-top:20px;display:flex;gap:8px">
+            <button class="btn btn-black" onclick="navigate('storyboard',{id:'${S.episodes[0]?.id || ''}'})">Open Storyboard <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>
+            <button class="btn btn-white" onclick="navigate('characters')">Characters</button>
+          </div>
+        </div>
+        <div class="placeholder-img dash-hero-img">Key art / mood board</div>
       </div>
 
-      <div class="stats-row">
-        <div class="stat-card glass">
-          <div class="tdr-counter">${String(epCount).padStart(2,'0')}</div>
-          <div class="tdr-stat">${epCount}</div>
-          <div class="tdr-stat-label">Episodes</div>
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <div class="t-num">${String(epCount).padStart(2,'0')}</div>
+          <div class="t-label">Episodes</div>
         </div>
-        <div class="stat-card glass">
-          <div class="tdr-counter">${String(charCount).padStart(2,'0')}</div>
-          <div class="tdr-stat">${charCount}</div>
-          <div class="tdr-stat-label">Characters</div>
+        <div class="dash-stat">
+          <div class="t-num">${String(charCount).padStart(2,'0')}</div>
+          <div class="t-label">Characters</div>
         </div>
-        <div class="stat-card glass">
-          <div class="tdr-counter">${String(themeCount).padStart(2,'0')}</div>
-          <div class="tdr-stat">${themeCount}</div>
-          <div class="tdr-stat-label">Themes</div>
+        <div class="dash-stat">
+          <div class="t-num">${String(themeCount).padStart(2,'0')}</div>
+          <div class="t-label">Themes</div>
         </div>
-        <div class="stat-card glass">
-          <div class="tdr-counter">${String(resCount).padStart(2,'0')}</div>
-          <div class="tdr-stat">${resCount}</div>
-          <div class="tdr-stat-label">Sources</div>
+        <div class="dash-stat">
+          <div class="t-num">${String(resCount).padStart(2,'0')}</div>
+          <div class="t-label">Sources</div>
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-        <div class="tdr-section">Season 1 &middot; ${epCount} Episodes</div>
+      <div class="dash-banner">
+        <div class="dash-banner-text">Season 1 &middot; ${epCount} Episodes &middot; ${charCount} Characters</div>
+        <div class="dash-banner-cta" onclick="navigate('sandbox')">Open Sandbox <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
       </div>
-      <div class="episode-grid">
+
+      <div class="section-header">
+        <div class="section-header-left"><span class="t-section">Selected Episodes</span></div>
+        <div class="section-header-title"><span class="t-label">${epCount} total</span></div>
+      </div>
+      <div class="ep-grid">
         ${episodeCards}
       </div>
 
       <div class="arc-section">
-        <div class="tdr-section" style="margin-bottom:12px">Season Arc</div>
-        <div class="glass-solid" style="padding:20px">
-          <textarea class="inline-edit" style="width:100%;min-height:80px" data-arc="premise" placeholder="The overarching premise of the season...">${esc(S.seasonArc?.premise || '')}</textarea>
-          <textarea class="inline-edit" style="width:100%;min-height:60px;margin-top:8px" data-arc="central_question" placeholder="The central question the season asks...">${esc(S.seasonArc?.central_question || '')}</textarea>
+        <div class="t-section" style="margin-bottom:12px">Season Arc</div>
+        <div style="border:var(--border);padding:24px">
+          <textarea class="inline-edit" style="width:100%;min-height:60px" data-arc="premise" placeholder="Describe the overarching premise of the season...">${esc(S.seasonArc?.premise || '')}</textarea>
+          <textarea class="inline-edit" style="width:100%;min-height:40px;margin-top:8px" data-arc="central_question" placeholder="What central question does the season ask?">${esc(S.seasonArc?.central_question || '')}</textarea>
         </div>
       </div>
     </div>
@@ -631,7 +707,7 @@ function renderDashboard() {
   });
   $$('[data-arc]').forEach(el => el.oninput = () => saveArc(el.dataset.arc, el.value));
 
-  $$('textarea.inline-edit').forEach(ta => {
+  $$('textarea.inline-edit, textarea.series-logline-input').forEach(ta => {
     const resize = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
     resize();
     ta.addEventListener('input', resize);
@@ -647,17 +723,17 @@ async function renderStoryboard(epId) {
 
   m.innerHTML = '<div class="loading"><span class="spin"></span> Loading storyboard</div>';
   const cards = await loadEpisodeCards(epId);
-  const acts = ep.act_count || S.series?.default_act_count || 3;
+  const scenes = ep.act_count || S.series?.default_act_count || 5;
 
-  const cols = acts + 1;
-  let gridHtml = `<div class="sb-grid" style="grid-template-columns:50px repeat(${acts},1fr)">`;
+  const cols = scenes + 1;
+  let gridHtml = `<div class="sb-grid" style="grid-template-columns:60px repeat(${scenes},1fr)">`;
 
-  gridHtml += '<div class="sb-corner"></div>';
-  for (let a = 1; a <= acts; a++) gridHtml += `<div class="sb-act-header">Act ${a}</div>`;
+  gridHtml += '<div class="sb-corner">Plot / Scene</div>';
+  for (let a = 1; a <= scenes; a++) gridHtml += `<div class="sb-scene-header">Scene ${a}</div>`;
 
   THREADS.forEach(t => {
     gridHtml += `<div class="sb-thread-label thread-${t.toLowerCase()}">Plot ${t}</div>`;
-    for (let a = 1; a <= acts; a++) {
+    for (let a = 1; a <= scenes; a++) {
       const cellCards = cards
         .filter(c => c.plot_thread === t && c.act_number === a)
         .sort((x, y) => x.position - y.position);
@@ -668,43 +744,42 @@ async function renderStoryboard(epId) {
   gridHtml += '</div>';
 
   m.innerHTML = `
-    <div class="view view-wide">
-      <div class="sb-back" onclick="navigate('dashboard')">
-        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-        All Episodes
-      </div>
-      <div class="sb-header">
-        <div style="flex:1">
-          <div class="sb-title">
-            <span style="color:var(--text-3);font-weight:500;font-family:var(--mono);font-size:12px;letter-spacing:.1em;margin-right:8px">EP${ep.number}</span>
-            <input class="inline-edit" style="font-size:24px;font-weight:800;width:300px;letter-spacing:-0.02em" value="${esc(ep.title || '')}" data-ep-field="title" placeholder="Episode Title">
+    <div class="view">
+      <div class="sb-topbar">
+        <div class="sb-topbar-left">
+          <div class="sb-back" onclick="navigate('dashboard')">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            All Episodes
+          </div>
+          <div class="sb-ep-label">EP${String(ep.number).padStart(2,'0')}</div>
+          <div class="sb-ep-title">
+            <input value="${esc(ep.title || '')}" data-ep-field="title" placeholder="Episode title">
           </div>
         </div>
-        <div style="display:flex;gap:6px">
-          <button class="btn btn-ghost btn-sm" onclick="navigate('storyboard',{id:'${prevEp(ep)?.id || ''}'});" ${!prevEp(ep)?'disabled style="opacity:.3"':''}>Prev</button>
-          <button class="btn btn-ghost btn-sm" onclick="navigate('storyboard',{id:'${nextEp(ep)?.id || ''}'});" ${!nextEp(ep)?'disabled style="opacity:.3"':''}>Next</button>
+        <div class="sb-nav-btns">
+          <button onclick="navigate('storyboard',{id:'${prevEp(ep)?.id || ''}'});" ${!prevEp(ep)?'disabled':''}>Prev</button>
+          <button onclick="navigate('storyboard',{id:'${nextEp(ep)?.id || ''}'});" ${!nextEp(ep)?'disabled':''}>Next</button>
+          <button onclick="navigate('sandbox',{id:'${ep.id}'})">Sandbox</button>
         </div>
       </div>
-      <div class="sb-ep-fields">
-        <div class="field">
+      <div class="sb-fields">
+        <div class="sb-field">
           <label>Allegory Source</label>
           <input type="text" value="${esc(ep.allegory_source || '')}" data-ep-field="allegory_source" placeholder="e.g. Le Guin, The Ones Who Walk Away from Omelas">
         </div>
-        <div class="field">
+        <div class="sb-field">
           <label>Moral Dilemma</label>
           <input type="text" value="${esc(ep.moral_dilemma || '')}" data-ep-field="moral_dilemma" placeholder="The central question this episode asks">
         </div>
-        <div class="field">
+        <div class="sb-field">
           <label>Logline</label>
-          <input type="text" value="${esc(ep.logline || '')}" data-ep-field="logline" placeholder="One-sentence summary">
+          <input type="text" value="${esc(ep.logline || '')}" data-ep-field="logline" placeholder="One sentence summary of this episode">
         </div>
       </div>
       ${gridHtml}
-      <div style="margin-top:24px">
-        <div class="field">
-          <label>Episode Notes</label>
-          <textarea class="inline-edit" style="width:100%;min-height:60px" data-ep-field="notes" placeholder="Working notes, ideas, references...">${esc(ep.notes || '')}</textarea>
-        </div>
+      <div class="sb-notes">
+        <label style="font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:6px">Episode Notes</label>
+        <textarea class="inline-edit" style="width:100%;min-height:60px;border:var(--border-thin);padding:12px" data-ep-field="notes" placeholder="Working notes, ideas, references for this episode...">${esc(ep.notes || '')}</textarea>
       </div>
     </div>
   `;
@@ -772,7 +847,7 @@ function renderCardMini(c) {
   return `
     <div class="s-card thread-${c.plot_thread.toLowerCase()}" data-id="${c.id}">
       ${c.scene_heading ? `<div class="s-card-heading">${esc(c.scene_heading)}</div>` : ''}
-      <div class="s-card-title">${esc(c.title) || '<span style="color:var(--text-3)">New card</span>'}</div>
+      <div class="s-card-title">${esc(c.title) || '<span class="t-prompt">New card</span>'}</div>
       ${c.content ? `<div class="s-card-preview">${esc(c.content)}</div>` : ''}
       <div class="s-card-footer">
         ${dots}
@@ -789,7 +864,7 @@ function nextEp(ep) { return S.episodes.find(e => e.number === ep.number + 1); }
 
 function openCardPanel(card, epId) {
   const ep = S.episodes.find(e => e.id === epId);
-  const acts = ep?.act_count || S.series?.default_act_count || 3;
+  const scenes = ep?.act_count || S.series?.default_act_count || 5;
   const themes = S.themes;
   const cardThemeIds = S.cardThemes[card.id] || [];
 
@@ -797,8 +872,8 @@ function openCardPanel(card, epId) {
     `<button class="thread-btn ${card.plot_thread === t ? 'sel-' + t.toLowerCase() : ''}" data-t="${t}">Plot ${t}</button>`
   ).join('');
 
-  const actBtns = Array.from({length: acts}, (_, i) =>
-    `<button class="thread-btn ${card.act_number === i+1 ? 'sel-a' : ''}" data-a="${i+1}">Act ${i+1}</button>`
+  const sceneBtns = Array.from({length: scenes}, (_, i) =>
+    `<button class="thread-btn ${card.act_number === i+1 ? 'sel-a' : ''}" data-a="${i+1}">Scene ${i+1}</button>`
   ).join('');
 
   const themeTags = themes.map(t => {
@@ -828,23 +903,23 @@ function openCardPanel(card, epId) {
     </div>
     <div class="field">
       <label>Title</label>
-      <input type="text" id="cp-title" value="${esc(card.title || '')}">
+      <input type="text" id="cp-title" value="${esc(card.title || '')}" placeholder="Give this card a name">
     </div>
     <div class="field">
       <label>Content</label>
-      <textarea id="cp-content" rows="8">${esc(card.content || '')}</textarea>
+      <textarea id="cp-content" rows="8" placeholder="What happens in this scene beat...">${esc(card.content || '')}</textarea>
     </div>
     <div class="field">
       <label>Plot Thread</label>
       <div class="thread-btns" id="cp-threads">${threadBtns}</div>
     </div>
     <div class="field">
-      <label>Act</label>
-      <div class="thread-btns" id="cp-acts">${actBtns}</div>
+      <label>Scene</label>
+      <div class="thread-btns" id="cp-acts">${sceneBtns}</div>
     </div>
     <div class="field">
       <label>Themes</label>
-      <div class="theme-tags" id="cp-themes">${themeTags || '<span style="color:var(--text-3);font-size:12px">No themes yet. Create them in the Themes section.</span>'}</div>
+      <div class="theme-tags" id="cp-themes">${themeTags || '<span class="t-prompt">No themes created yet</span>'}</div>
     </div>
     <div class="field">
       <label>Duration (minutes)</label>
@@ -852,11 +927,11 @@ function openCardPanel(card, epId) {
     </div>
     <div class="field">
       <label>Notes</label>
-      <textarea id="cp-notes" rows="3">${esc(card.notes || '')}</textarea>
+      <textarea id="cp-notes" rows="3" placeholder="Working notes for this card...">${esc(card.notes || '')}</textarea>
     </div>
   `, `
-    <button class="btn btn-danger btn-sm" id="cp-delete">Delete Card</button>
-    <button class="btn btn-primary btn-sm" id="cp-done">Done</button>
+    <button class="btn btn-red btn-sm" id="cp-delete">Delete Card</button>
+    <button class="btn btn-black btn-sm" id="cp-done">Done</button>
   `);
 
   const save = debounce(async () => {
@@ -930,31 +1005,117 @@ function openCardPanel(card, epId) {
   };
 }
 
+// ===================== Sandbox View =====================
+
+async function renderSandbox() {
+  const m = $('#main');
+  const epId = currentParams.id || (S.episodes[0] && S.episodes[0].id);
+  if (!epId) { m.innerHTML = '<div class="loading">No episodes yet. Create one in Settings.</div>'; return; }
+
+  m.innerHTML = '<div class="loading"><span class="spin"></span> Loading sandbox</div>';
+
+  const ep = S.episodes.find(e => e.id === epId);
+  const cards = await loadEpisodeCards(epId);
+
+  const epOptions = S.episodes.map(e =>
+    `<option value="${e.id}" ${e.id === epId ? 'selected' : ''}>EP${String(e.number).padStart(2,'0')} ${esc(e.title || 'Untitled')}</option>`
+  ).join('');
+
+  const cardsHtml = cards.map(c => renderCardMini(c)).join('');
+
+  m.innerHTML = `
+    <div class="view">
+      <div class="sandbox-header">
+        <div class="sb-back" onclick="navigate('dashboard')" style="border-right:var(--border-thin)">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </div>
+        <div style="padding:0 20px;height:48px;display:flex;align-items:center;font-weight:900;font-size:18px;flex:1">Sandbox</div>
+        <select id="sandbox-ep" style="border-left:var(--border)">${epOptions}</select>
+        <div style="padding:0 16px;height:48px;display:flex;align-items:center;border-left:var(--border-thin)">
+          <button class="btn btn-black btn-sm" id="sandbox-add">+ New Card</button>
+        </div>
+      </div>
+      <div class="sandbox-board">
+        <p style="color:var(--grey);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px">Drag cards freely to rearrange. Click to edit. Cards belong to EP${String(ep?.number || 0).padStart(2,'0')}.</p>
+        <div class="sandbox-cards" id="sandbox-cards">
+          ${cardsHtml || '<p class="t-prompt" style="padding:40px">No cards yet. Add one to start building.</p>'}
+        </div>
+      </div>
+    </div>
+  `;
+
+  $('#sandbox-ep').onchange = () => navigate('sandbox', { id: $('#sandbox-ep').value });
+
+  const board = $('#sandbox-cards');
+  if (board && cards.length) {
+    new Sortable(board, {
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      onEnd: async (evt) => {
+        const items = Array.from(board.querySelectorAll('.s-card'));
+        for (let i = 0; i < items.length; i++) {
+          const c = S.cards[epId].find(x => x.id === items[i].dataset.id);
+          if (c) { c.position = i; db.cards.update(c.id, { position: i }); }
+        }
+        toast('Reordered');
+      },
+    });
+  }
+
+  board?.querySelectorAll('.s-card').forEach(el => {
+    el.onclick = () => {
+      const card = (S.cards[epId] || []).find(c => c.id === el.dataset.id);
+      if (card) openCardPanel(card, epId);
+    };
+  });
+
+  $('#sandbox-add').onclick = async () => {
+    const card = await db.cards.create({
+      episode_id: epId,
+      plot_thread: 'A',
+      act_number: 1,
+      position: (S.cards[epId] || []).length,
+      title: '',
+      content: '',
+    });
+    S.cards[epId] = S.cards[epId] || [];
+    S.cards[epId].push(card);
+    openCardPanel(card, epId);
+    renderSandbox();
+  };
+}
+
 // ===================== Characters View =====================
 
 function renderCharacters() {
   const chars = S.characters;
-  const charCards = chars.map(c => {
+  const charCards = chars.map((c, i) => {
     const eps = (S.charEps[c.id] || []).length;
     const initial = (c.name || '?')[0].toUpperCase();
     return `
-      <div class="char-card glass" data-id="${c.id}">
+      <div class="char-card" data-id="${c.id}">
         <div class="char-avatar">${c.image_url ? `<img src="${esc(c.image_url)}" alt="">` : initial}</div>
         <div class="char-name">${esc(c.name)}</div>
-        <div class="char-desc">${esc(c.description || '')}</div>
-        <div class="char-eps">${eps ? eps + ' episode' + (eps>1?'s':'') : 'No episodes yet'}</div>
+        <div class="char-desc">${esc(c.description || '') || '<span class="t-prompt">Add a description for this character</span>'}</div>
+        <div class="char-eps">${eps ? eps + ' episode' + (eps>1?'s':'') : 'No episodes assigned'}</div>
+        <div class="placeholder-img" style="height:60px;margin-top:12px">Character image</div>
       </div>
     `;
   }).join('');
 
   $('#main').innerHTML = `
     <div class="view">
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px">
-        <div>
-          <div class="tdr-section" style="margin-bottom:6px">Cast</div>
-          <h2 style="font-size:28px;font-weight:800;letter-spacing:-0.02em">Characters</h2>
+      <div class="section-header">
+        <div class="section-header-left" style="background:var(--red);color:var(--white)"><span class="t-section" style="color:var(--white)">Cast</span></div>
+        <div class="section-header-title">
+          <h2>Characters</h2>
+          <span class="t-label">${chars.length} total</span>
         </div>
-        <button class="btn btn-primary" id="char-add-btn">+ New Character</button>
+        <div class="section-header-action">
+          <button class="btn btn-black" id="char-add-btn">+ New Character</button>
+        </div>
       </div>
       <div class="char-grid">
         ${charCards}
@@ -999,25 +1160,25 @@ function openCharacterPanel(charId) {
   }).join('');
 
   openPanel(c.name || 'Character', `
-    <div class="field"><label>Name</label><input type="text" id="ch-name" value="${esc(c.name)}"></div>
-    <div class="field"><label>Description</label><textarea id="ch-desc" rows="3">${esc(c.description || '')}</textarea></div>
-    <div class="field"><label>Backstory</label><textarea id="ch-backstory" rows="4">${esc(c.backstory || '')}</textarea></div>
-    <div class="field"><label>Personality</label><textarea id="ch-personality" rows="2">${esc(c.personality || '')}</textarea></div>
-    <div class="field"><label>Appearance</label><textarea id="ch-appearance" rows="2">${esc(c.appearance || '')}</textarea></div>
+    <div class="field"><label>Name</label><input type="text" id="ch-name" value="${esc(c.name)}" placeholder="Character name"></div>
+    <div class="field"><label>Description</label><textarea id="ch-desc" rows="3" placeholder="A brief description of this character...">${esc(c.description || '')}</textarea></div>
+    <div class="field"><label>Backstory</label><textarea id="ch-backstory" rows="4" placeholder="Where do they come from? What shaped them?">${esc(c.backstory || '')}</textarea></div>
+    <div class="field"><label>Personality</label><textarea id="ch-personality" rows="2" placeholder="Key personality traits and mannerisms...">${esc(c.personality || '')}</textarea></div>
+    <div class="field"><label>Appearance</label><textarea id="ch-appearance" rows="2" placeholder="How they look, dress, carry themselves...">${esc(c.appearance || '')}</textarea></div>
     <div class="field"><label>Image URL</label><input type="text" id="ch-img" value="${esc(c.image_url || '')}" placeholder="Paste an image URL"></div>
     <div class="field">
       <label>Music References</label>
       <div id="ch-music">${musicHtml}</div>
-      <button class="btn btn-ghost btn-sm" id="ch-add-music" style="margin-top:6px">+ Add Music</button>
+      <button class="btn btn-white btn-sm" id="ch-add-music" style="margin-top:6px">+ Add Music</button>
     </div>
     <div class="field">
       <label>Episodes</label>
       <div id="ch-eps">${epCheckboxes}</div>
     </div>
-    <div class="field"><label>Notes</label><textarea id="ch-notes" rows="3">${esc(c.notes || '')}</textarea></div>
+    <div class="field"><label>Notes</label><textarea id="ch-notes" rows="3" placeholder="Working notes about this character...">${esc(c.notes || '')}</textarea></div>
   `, `
-    <button class="btn btn-danger btn-sm" id="ch-delete">Delete Character</button>
-    <button class="btn btn-primary btn-sm" id="ch-done">Done</button>
+    <button class="btn btn-red btn-sm" id="ch-delete">Delete Character</button>
+    <button class="btn btn-black btn-sm" id="ch-done">Done</button>
   `);
 
   const saveChar = debounce(async () => {
@@ -1108,25 +1269,31 @@ function openCharacterPanel(charId) {
 
 function renderResearch() {
   const items = S.research;
-  const listHtml = items.map(r => `
-    <div class="research-item glass" data-id="${r.id}">
-      <span class="research-type">${esc(r.source_type || 'other')}</span>
-      <div class="research-title">${esc(r.title)}</div>
-      ${r.synopsis ? `<div class="research-synopsis">${esc(r.synopsis)}</div>` : ''}
+  const listHtml = items.map((r, i) => `
+    <div class="research-item" data-id="${r.id}">
+      <div class="research-num">${String(i + 1).padStart(2,'0')}</div>
+      <div>
+        <span class="research-type">${esc(r.source_type || 'other')}</span>
+        <div class="research-title">${esc(r.title)}</div>
+        ${r.synopsis ? `<div class="research-synopsis">${esc(r.synopsis)}</div>` : '<div class="t-prompt">Add a synopsis of this source</div>'}
+      </div>
     </div>
   `).join('');
 
   $('#main').innerHTML = `
     <div class="view">
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px">
-        <div>
-          <div class="tdr-section" style="margin-bottom:6px">Source Texts</div>
-          <h2 style="font-size:28px;font-weight:800;letter-spacing:-0.02em">Research</h2>
+      <div class="section-header">
+        <div class="section-header-left"><span class="t-section">Source Texts</span></div>
+        <div class="section-header-title">
+          <h2>Research</h2>
+          <span class="t-label">${items.length} sources</span>
         </div>
-        <button class="btn btn-primary" id="res-add">+ Add Source</button>
+        <div class="section-header-action">
+          <button class="btn btn-black" id="res-add">+ Add Source</button>
+        </div>
       </div>
-      <div class="research-list">
-        ${listHtml || '<p style="color:var(--text-3);padding:40px 0;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase">No research yet. Add your first source text.</p>'}
+      <div class="research-list" style="border-bottom:var(--border)">
+        ${listHtml || '<p class="t-prompt" style="padding:40px 24px">No research yet. Add your first source text.</p>'}
       </div>
     </div>
   `;
@@ -1150,7 +1317,7 @@ function openResearchPanel(resId) {
   ).join('');
 
   openPanel('Research', `
-    <div class="field"><label>Title</label><input type="text" id="rs-title" value="${esc(r.title)}"></div>
+    <div class="field"><label>Title</label><input type="text" id="rs-title" value="${esc(r.title)}" placeholder="Source title"></div>
     <div class="field">
       <label>Source Type</label>
       <select id="rs-type">
@@ -1162,7 +1329,7 @@ function openResearchPanel(resId) {
         <option value="other" ${r.source_type==='other'?'selected':''}>Other</option>
       </select>
     </div>
-    <div class="field"><label>Author</label><input type="text" id="rs-author" value="${esc(r.source_author || '')}"></div>
+    <div class="field"><label>Author</label><input type="text" id="rs-author" value="${esc(r.source_author || '')}" placeholder="Author name"></div>
     <div class="field">
       <label>Linked Episode</label>
       <select id="rs-ep"><option value="">None</option>${epOptions}</select>
@@ -1170,8 +1337,8 @@ function openResearchPanel(resId) {
     <div class="field"><label>Full Text / Content</label><textarea id="rs-content" rows="10" placeholder="Paste the source text here...">${esc(r.content || '')}</textarea></div>
     <div class="field"><label>Synopsis</label><textarea id="rs-synopsis" rows="5" placeholder="A concise summary of the allegory and its moral...">${esc(r.synopsis || '')}</textarea></div>
   `, `
-    <button class="btn btn-danger btn-sm" id="rs-delete">Delete</button>
-    <button class="btn btn-primary btn-sm" id="rs-done">Done</button>
+    <button class="btn btn-red btn-sm" id="rs-delete">Delete</button>
+    <button class="btn btn-black btn-sm" id="rs-done">Done</button>
   `);
 
   const saveRes = debounce(async () => {
@@ -1209,32 +1376,32 @@ function openResearchPanel(resId) {
 function renderThemes() {
   const themes = S.themes;
   const listHtml = themes.map(t => `
-    <div class="theme-row glass" data-id="${t.id}">
+    <div class="theme-row" data-id="${t.id}">
       <input type="color" class="theme-swatch" value="${t.colour}" data-colour="${t.id}" style="background:${t.colour}">
       <input class="theme-name-input" value="${esc(t.name)}" data-tname="${t.id}" placeholder="Theme name">
-      <input class="theme-name-input theme-desc" value="${esc(t.description || '')}" data-tdesc="${t.id}" placeholder="Description" style="font-size:12px;color:var(--text-2)">
+      <input class="theme-name-input theme-desc" value="${esc(t.description || '')}" data-tdesc="${t.id}" placeholder="Describe this theme" style="font-size:12px;color:var(--grey)">
       <button class="btn-icon" data-tdel="${t.id}"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
   `).join('');
 
   $('#main').innerHTML = `
     <div class="view">
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px">
-        <div>
-          <div class="tdr-section" style="margin-bottom:6px">Thematic Threads</div>
-          <h2 style="font-size:28px;font-weight:800;letter-spacing:-0.02em">Themes</h2>
+      <div class="section-header">
+        <div class="section-header-left" style="background:var(--yellow)"><span class="t-section">Thematic Threads</span></div>
+        <div class="section-header-title">
+          <h2>Themes</h2>
+          <span class="t-label">${themes.length} themes</span>
         </div>
-        <button class="btn btn-primary" id="theme-add">+ Add Theme</button>
+        <div class="section-header-action">
+          <button class="btn btn-black" id="theme-add">+ Add Theme</button>
+        </div>
       </div>
-      <div class="theme-list">
-        ${listHtml || '<p style="color:var(--text-3);padding:40px 0;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase">No themes yet.</p>'}
+      <div class="theme-list" style="border-bottom:var(--border)">
+        ${listHtml || '<p class="t-prompt" style="padding:40px 24px">No themes yet. Add one to start tracking thematic threads.</p>'}
       </div>
-      <div class="glass-solid" style="padding:20px;margin-top:24px">
-        <div class="tdr-section" style="margin-bottom:10px">About Themes</div>
-        <p style="font-size:13px;color:var(--text-2);line-height:1.6">
-          Themes are the moral and thematic threads that run through Manola Effect. Each allegory-based episode
-          carries one or more themes. Assign them to story cards to track how themes weave through the season.
-          The colour appears as a dot on each card in the storyboard.
+      <div style="padding:24px 40px;border-bottom:var(--border)">
+        <p style="font-size:13px;color:var(--grey);line-height:1.6">
+          Themes are the moral and thematic threads running through the season. Assign them to story cards to track how they weave through each episode. The colour dot appears on cards in the storyboard.
         </p>
       </div>
     </div>
@@ -1289,44 +1456,44 @@ function renderSettings() {
 
   $('#main').innerHTML = `
     <div class="view">
-      <div style="margin-bottom:28px">
-        <div class="tdr-section" style="margin-bottom:6px">Configuration</div>
-        <h2 style="font-size:28px;font-weight:800;letter-spacing:-0.02em">Settings</h2>
+      <div class="section-header">
+        <div class="section-header-left"><span class="t-section">Configuration</span></div>
+        <div class="section-header-title"><h2>Settings</h2></div>
       </div>
 
-      <div class="settings-section glass-solid">
+      <div class="settings-section">
         <h3>Series Details</h3>
-        <div class="field"><label>Title</label><input type="text" id="set-title" value="${esc(s.title)}"></div>
-        <div class="field"><label>Logline</label><textarea id="set-logline" rows="2">${esc(s.logline || '')}</textarea></div>
-        <div class="field"><label>Premise</label><textarea id="set-premise" rows="3">${esc(s.premise || '')}</textarea></div>
-        <div class="field"><label>Central Question</label><textarea id="set-cq" rows="2">${esc(s.central_question || '')}</textarea></div>
+        <div class="field"><label>Title</label><input type="text" id="set-title" value="${esc(s.title)}" placeholder="Series title"></div>
+        <div class="field"><label>Logline</label><textarea id="set-logline" rows="2" placeholder="One line premise for the whole series...">${esc(s.logline || '')}</textarea></div>
+        <div class="field"><label>Premise</label><textarea id="set-premise" rows="3" placeholder="The larger idea behind the series...">${esc(s.premise || '')}</textarea></div>
+        <div class="field"><label>Central Question</label><textarea id="set-cq" rows="2" placeholder="What question does the series ask?">${esc(s.central_question || '')}</textarea></div>
       </div>
 
-      <div class="settings-section glass-solid">
+      <div class="settings-section">
         <h3>Episodes</h3>
-        <p style="font-size:13px;color:var(--text-2);margin-bottom:14px">Changing the episode count adds or removes episodes at the end of the season.</p>
+        <p style="font-size:13px;color:var(--grey);margin-bottom:14px">Changing the episode count adds or removes episodes at the end of the season.</p>
         <div class="counter">
           <button id="ep-minus">&minus;</button>
           <span id="ep-count">${S.episodes.length}</span>
           <button id="ep-plus">+</button>
-          <span style="font-family:var(--mono);font-size:9px;color:var(--text-3);margin-left:10px;letter-spacing:.12em;text-transform:uppercase">Episodes</span>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--grey);margin-left:14px;letter-spacing:.12em;text-transform:uppercase">Episodes</span>
         </div>
       </div>
 
-      <div class="settings-section glass-solid">
-        <h3>Default Act Structure</h3>
-        <p style="font-size:13px;color:var(--text-2);margin-bottom:14px">New episodes use this many acts. Individual episodes can override it.</p>
+      <div class="settings-section">
+        <h3>Scenes per Episode</h3>
+        <p style="font-size:13px;color:var(--grey);margin-bottom:14px">New episodes use this many scenes. Individual episodes can override it.</p>
         <div class="counter">
           <button id="act-minus">&minus;</button>
-          <span id="act-count">${s.default_act_count || 3}</span>
+          <span id="act-count">${s.default_act_count || 5}</span>
           <button id="act-plus">+</button>
-          <span style="font-family:var(--mono);font-size:9px;color:var(--text-3);margin-left:10px;letter-spacing:.12em;text-transform:uppercase">Acts per episode</span>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--grey);margin-left:14px;letter-spacing:.12em;text-transform:uppercase">Scenes per episode</span>
         </div>
       </div>
 
-      <div class="settings-section glass-solid">
+      <div class="settings-section">
         <h3>World Rules</h3>
-        <p style="font-size:13px;color:var(--text-2);margin-bottom:14px">The constraints and rules of the story's universe.</p>
+        <p style="font-size:13px;color:var(--grey);margin-bottom:14px">The constraints and rules of the story's universe.</p>
         <textarea id="set-rules" rows="6" placeholder="What are the rules of this world?">${esc(s.world_rules || '')}</textarea>
       </div>
     </div>
@@ -1357,7 +1524,7 @@ function renderSettings() {
   };
   $('#ep-plus').onclick = async () => {
     const num = S.episodes.length + 1;
-    const ep = await db.episodes.create({ number: num, act_count: s.default_act_count || 3 });
+    const ep = await db.episodes.create({ number: num, act_count: s.default_act_count || 5 });
     S.episodes.push(ep);
     await db.series.update(s.id, { episode_count: S.episodes.length });
     s.episode_count = S.episodes.length;
@@ -1365,15 +1532,15 @@ function renderSettings() {
   };
 
   $('#act-minus').onclick = async () => {
-    if ((s.default_act_count || 3) <= 1) return;
-    const n = (s.default_act_count || 3) - 1;
+    if ((s.default_act_count || 5) <= 1) return;
+    const n = (s.default_act_count || 5) - 1;
     await db.series.update(s.id, { default_act_count: n });
     s.default_act_count = n;
     $('#act-count').textContent = n;
   };
   $('#act-plus').onclick = async () => {
-    if ((s.default_act_count || 3) >= 7) return;
-    const n = (s.default_act_count || 3) + 1;
+    if ((s.default_act_count || 5) >= 10) return;
+    const n = (s.default_act_count || 5) + 1;
     await db.series.update(s.id, { default_act_count: n });
     s.default_act_count = n;
     $('#act-count').textContent = n;
@@ -1388,6 +1555,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel()
 
 $$('.nav-item').forEach(n => n.onclick = () => navigate(n.dataset.view));
 
+$('#nav-new-ep').onclick = async () => {
+  const s = S.series;
+  if (!s) return;
+  const num = S.episodes.length + 1;
+  const ep = await db.episodes.create({ number: num, act_count: s.default_act_count || 5 });
+  S.episodes.push(ep);
+  await db.series.update(s.id, { episode_count: S.episodes.length });
+  s.episode_count = S.episodes.length;
+  navigate('storyboard', { id: ep.id });
+};
+
 window.addEventListener('hashchange', handleRoute);
 
 // ===================== Init =====================
@@ -1398,7 +1576,7 @@ window.addEventListener('hashchange', handleRoute);
     handleRoute();
   } catch (err) {
     console.error('Init error:', err);
-    $('#main').innerHTML = `<div class="view"><h2 style="font-size:28px;font-weight:800">Connection Error</h2><p style="color:var(--text-2);margin-top:8px">Could not connect to the database. Check the console for details.</p></div>`;
+    $('#main').innerHTML = `<div class="view" style="padding:40px"><h2 style="font-size:28px;font-weight:900">Connection Error</h2><p style="color:var(--grey);margin-top:8px">Could not connect to the database. Check the console.</p></div>`;
   }
 })();
 </script>
