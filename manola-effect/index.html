@@ -13,9 +13,11 @@
 :root{
   --white:#ffffff;
   --black:#000000;
-  --red:#ff2d2d;
+  --pink:#ff2daa;
+  --purple:#9d4edd;
   --yellow:#ffe600;
   --green:#00ff88;
+  --lime:#b8ff00;
   --blue:#0055ff;
   --grey:#999;
   --grey-light:#ccc;
@@ -25,16 +27,16 @@
   --font:'Space Grotesk',system-ui,-apple-system,sans-serif;
   --mono:'JetBrains Mono',monospace;
   --script:'Courier Prime',monospace;
-  --thread-a:#ff2d2d;
+  --thread-a:#ff2daa;
   --thread-b:#ffe600;
-  --thread-c:#00ff88;
-  --thread-d:#0055ff;
+  --thread-c:#b8ff00;
+  --thread-d:#9d4edd;
   --panel-w:440px;
 }
 html{height:100%}
 body{font-family:var(--font);font-size:14px;line-height:1.5;color:var(--black);background:var(--white);height:100%;overflow:hidden;display:flex;flex-direction:column}
 a{color:var(--black);text-decoration:underline}
-a:hover{color:var(--red)}
+a:hover{color:var(--pink)}
 ::selection{background:var(--yellow);color:var(--black)}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:var(--white)}
@@ -67,8 +69,8 @@ a:hover{color:var(--red)}
 }
 .nav-item:hover{background:var(--grey-bg)}
 .nav-item.active{background:var(--black);color:var(--white)}
-.nav-item.accent{background:var(--red);color:var(--white);border-color:var(--red)}
-.nav-item.accent:hover{background:#cc0000}
+.nav-item.accent{background:var(--pink);color:var(--white);border-color:var(--pink)}
+.nav-item.accent:hover{background:#cc2288}
 .nav-cta{
   display:flex;align-items:center;padding:0 20px;margin-left:auto;
   background:var(--yellow);font-family:var(--mono);font-size:11px;font-weight:700;
@@ -113,11 +115,11 @@ a:hover{color:var(--red)}
   border:var(--border);cursor:pointer;transition:all .15s;
 }
 .btn-black{background:var(--black);color:var(--white)}
-.btn-black:hover{background:var(--red);border-color:var(--red)}
+.btn-black:hover{background:var(--pink);border-color:var(--pink)}
 .btn-white{background:var(--white);color:var(--black)}
 .btn-white:hover{background:var(--grey-bg)}
-.btn-red{background:var(--red);color:var(--white);border-color:var(--red)}
-.btn-red:hover{background:#cc0000}
+.btn-pink{background:var(--pink);color:var(--white);border-color:var(--pink)}
+.btn-pink:hover{background:#cc2288}
 .btn-yellow{background:var(--yellow);color:var(--black);border-color:var(--yellow)}
 .btn-sm{padding:7px 14px;font-size:10px}
 .btn-icon{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:var(--border-thin);background:var(--white);cursor:pointer;transition:all .15s}
@@ -135,7 +137,7 @@ input[type=text],input[type=number],textarea,select{
   color:var(--black);font-size:13px;font-family:var(--font);line-height:1.5;outline:none;
   transition:border-color .15s;
 }
-input:focus,textarea:focus,select:focus{border-color:var(--red);border-width:2px;padding:9px 13px}
+input:focus,textarea:focus,select:focus{border-color:var(--purple);border-width:2px;padding:9px 13px}
 textarea{resize:vertical;min-height:60px}
 select{cursor:pointer}
 .inline-edit{background:transparent;border:1px solid transparent;padding:4px 8px;transition:all .15s}
@@ -190,7 +192,7 @@ select{cursor:pointer}
 .sb-back{display:flex;align-items:center;gap:4px;padding:0 16px;height:48px;border-right:var(--border-thin);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .15s;white-space:nowrap}
 .sb-back:hover{background:var(--grey-bg)}
 .sb-back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
-.sb-ep-label{padding:0 16px;height:48px;display:flex;align-items:center;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-right:var(--border-thin);white-space:nowrap;background:var(--red);color:var(--white)}
+.sb-ep-label{padding:0 16px;height:48px;display:flex;align-items:center;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-right:var(--border-thin);white-space:nowrap;background:var(--pink);color:var(--white)}
 .sb-ep-title{padding:0 16px;height:48px;display:flex;align-items:center;font-size:18px;font-weight:700;letter-spacing:-0.01em;flex:1;min-width:0}
 .sb-ep-title input{font-size:18px;font-weight:700;letter-spacing:-0.01em;border:none;background:transparent;outline:none;width:100%}
 .sb-ep-title input::placeholder{color:var(--grey-light)}
@@ -212,7 +214,7 @@ select{cursor:pointer}
 .sb-scene-header{background:var(--grey-bg);padding:12px 14px;font-family:var(--mono);font-size:10px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:.12em;border:var(--border-thin)}
 .sb-scene-header:nth-of-type(2){background:var(--yellow)}
 .sb-scene-header:nth-of-type(4){background:var(--green)}
-.sb-scene-header:nth-of-type(6){background:var(--red);color:var(--white)}
+.sb-scene-header:nth-of-type(6){background:var(--purple);color:var(--white)}
 .sb-thread-label{padding:12px 14px;font-family:var(--mono);font-size:11px;font-weight:700;display:flex;align-items:flex-start;justify-content:center;min-width:50px;letter-spacing:.06em;border:var(--border-thin)}
 .sb-thread-label.thread-a{background:var(--thread-a);color:var(--white)}
 .sb-thread-label.thread-b{background:var(--thread-b);color:var(--black)}
@@ -223,6 +225,17 @@ select{cursor:pointer}
 .sb-cell:hover .add-card{opacity:1}
 
 .sb-notes{border-top:var(--border);padding:20px 24px}
+.sb-tabs{display:flex;border-bottom:var(--border)}
+.sb-tab{padding:12px 24px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-right:var(--border-thin);transition:all .15s;position:relative}
+.sb-tab:hover{background:var(--grey-bg)}
+.sb-tab.active{background:var(--black);color:var(--white)}
+.sb-tab.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--lime)}
+.sb-tab-body{display:none}
+.sb-tab-body.active{display:block}
+.beat-sheet-editor{padding:24px;min-height:300px}
+.beat-sheet-editor textarea{width:100%;min-height:400px;border:var(--border-thin);padding:16px;font-family:var(--script);font-size:14px;line-height:1.7;resize:vertical}
+.script-editor{padding:24px;min-height:300px}
+.script-editor textarea{width:100%;min-height:500px;border:var(--border-thin);padding:24px 48px;font-family:var(--script);font-size:13px;line-height:1.8;resize:vertical}
 
 /* --- Story Card --- */
 .s-card{background:var(--white);border:var(--border-thin);padding:10px 12px;cursor:grab;transition:all .15s;border-left:4px solid var(--grey-light)}
@@ -240,7 +253,7 @@ select{cursor:pointer}
 .s-card.sortable-ghost{opacity:.3}
 .s-card.sortable-chosen{box-shadow:4px 4px 0 var(--black)}
 .add-card{padding:6px 10px;font-family:var(--mono);font-size:10px;color:var(--grey);background:transparent;border:1px dashed var(--grey-light);cursor:pointer;text-align:center;transition:all .15s;width:100%;letter-spacing:.06em;text-transform:uppercase}
-.add-card:hover{border-color:var(--red);color:var(--red);background:rgba(255,45,45,.04)}
+.add-card:hover{border-color:var(--pink);color:var(--pink);background:rgba(255,45,170,.04)}
 
 /* --- Side Panel --- */
 #panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -266,7 +279,7 @@ select{cursor:pointer}
 .char-desc{font-size:12px;color:var(--grey);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .char-eps{font-family:var(--mono);font-size:9px;color:var(--grey);margin-top:10px;letter-spacing:.1em;text-transform:uppercase}
 .char-add{border:2px dashed var(--grey-light);background:transparent;display:flex;align-items:center;justify-content:center;min-height:180px;color:var(--grey);font-family:var(--mono);font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .15s}
-.char-add:hover{border-color:var(--red);color:var(--red)}
+.char-add:hover{border-color:var(--pink);color:var(--pink)}
 
 /* --- Sandbox --- */
 .sandbox-header{display:flex;align-items:center;border-bottom:var(--border)}
@@ -280,7 +293,7 @@ select{cursor:pointer}
 .research-item{padding:20px 24px;border-bottom:var(--border-thin);cursor:pointer;transition:background .15s;display:flex;gap:20px;align-items:flex-start}
 .research-item:hover{background:var(--grey-bg)}
 .research-num{font-size:20px;font-weight:700;letter-spacing:-0.02em;color:var(--white);flex-shrink:0;width:48px;height:48px;background:var(--black);display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
-.research-item:nth-child(3n+1) .research-num{background:var(--red)}
+.research-item:nth-child(3n+1) .research-num{background:var(--pink)}
 .research-item:nth-child(3n+2) .research-num{background:var(--yellow);color:var(--black)}
 .research-item:nth-child(3n+3) .research-num{background:var(--black)}
 .research-type{font-family:var(--mono);font-size:9px;padding:4px 10px;border:1px solid var(--black);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:inline-block;margin-bottom:8px}
@@ -441,9 +454,9 @@ const THREADS = ['A','B','C','D'];
 const THREAD_COLOURS = {A:'var(--thread-a)',B:'var(--thread-b)',C:'var(--thread-c)',D:'var(--thread-d)'};
 const STATUS_ORDER = ['outline','cards','beat_sheet','script','draft','final'];
 const COLOUR_PRESETS = [
-  '#ff2d2d','#ffe600','#00ff88','#0055ff','#ff6b00',
-  '#cc00ff','#00cccc','#ff0066','#88cc00','#ff9900',
-  '#3366ff','#ff3399','#00cc66','#9933ff','#cc6600','#333333'
+  '#ff2daa','#ffe600','#b8ff00','#9d4edd','#00ff88',
+  '#0055ff','#ff6b00','#00cccc','#ff0066','#88cc00',
+  '#3366ff','#ff3399','#00cc66','#cc6600','#333333'
 ];
 
 // ===================== State =====================
@@ -577,7 +590,7 @@ function confirm(msg) {
   return new Promise(res => {
     const d = document.createElement('div');
     d.className = 'confirm-overlay';
-    d.innerHTML = `<div class="confirm-box"><p>${esc(msg)}</p><div class="actions"><button class="btn btn-white" data-r="0">Cancel</button><button class="btn btn-red" data-r="1">Delete</button></div></div>`;
+    d.innerHTML = `<div class="confirm-box"><p>${esc(msg)}</p><div class="actions"><button class="btn btn-white" data-r="0">Cancel</button><button class="btn btn-pink" data-r="1">Delete</button></div></div>`;
     document.body.appendChild(d);
     d.querySelectorAll('button').forEach(b => b.onclick = () => { d.remove(); res(b.dataset.r === '1'); });
   });
@@ -671,7 +684,12 @@ function renderDashboard() {
             <button class="btn btn-white" onclick="navigate('characters')">Characters</button>
           </div>
         </div>
-        <div class="placeholder-img dash-hero-img">Key art / mood board</div>
+        <div class="placeholder-img dash-hero-img" id="mood-board-area" style="cursor:pointer" title="Set up mood board">
+          <div style="text-align:center">
+            <div class="t-label" style="margin-bottom:8px">Mood Board</div>
+            <div style="font-size:11px;color:var(--grey)">Click to configure</div>
+          </div>
+        </div>
       </div>
 
       <div class="dash-stats">
@@ -707,7 +725,7 @@ function renderDashboard() {
       </div>
 
       <div class="arc-section">
-        <div class="t-section" style="margin-bottom:12px"><span style="background:var(--red);color:var(--white);padding:4px 10px">Season Arc</span></div>
+        <div class="t-section" style="margin-bottom:12px"><span style="background:var(--purple);color:var(--white);padding:4px 10px">Season Arc</span></div>
         <div style="border:var(--border);padding:24px">
           <textarea class="inline-edit" style="width:100%;min-height:60px" data-arc="premise" placeholder="Describe the overarching premise of the season...">${esc(S.seasonArc?.premise || '')}</textarea>
           <textarea class="inline-edit" style="width:100%;min-height:40px;margin-top:8px" data-arc="central_question" placeholder="What central question does the season ask?">${esc(S.seasonArc?.central_question || '')}</textarea>
@@ -749,12 +767,18 @@ async function renderStoryboard(epId) {
 
   m.innerHTML = '<div class="loading"><span class="spin"></span> Loading storyboard</div>';
   const cards = await loadEpisodeCards(epId);
+  const [beatSheets, scriptRows] = await Promise.all([
+    db.beatSheets.list({ eq: { episode_id: epId }, order: 'version', asc: false }),
+    db.scripts.list({ eq: { episode_id: epId }, order: 'version', asc: false }),
+  ]);
+  const beatSheet = beatSheets[0] || null;
+  const script = scriptRows[0] || null;
   const scenes = ep.act_count || S.series?.default_act_count || 5;
 
   const cols = scenes + 1;
   let gridHtml = `<div class="sb-grid" style="grid-template-columns:60px repeat(${scenes},1fr)">`;
 
-  gridHtml += '<div class="sb-corner">Plot / Scene</div>';
+  gridHtml += '<div class="sb-corner">Plot / Scene</div>'; // outline grid
   for (let a = 1; a <= scenes; a++) gridHtml += `<div class="sb-scene-header">Scene ${a}</div>`;
 
   THREADS.forEach(t => {
@@ -802,10 +826,59 @@ async function renderStoryboard(epId) {
           <input type="text" value="${esc(ep.logline || '')}" data-ep-field="logline" placeholder="One sentence summary of this episode">
         </div>
       </div>
-      ${gridHtml}
-      <div class="sb-notes">
-        <label style="font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:6px">Episode Notes</label>
-        <textarea class="inline-edit" style="width:100%;min-height:60px;border:var(--border-thin);padding:12px" data-ep-field="notes" placeholder="Working notes, ideas, references for this episode...">${esc(ep.notes || '')}</textarea>
+      <div class="sb-tabs">
+        <div class="sb-tab active" data-tab="outline">Outline</div>
+        <div class="sb-tab" data-tab="beatsheet">Beat Sheet</div>
+        <div class="sb-tab" data-tab="script">Script</div>
+      </div>
+      <div class="sb-tab-body active" id="tab-outline">
+        ${gridHtml}
+        <div class="sb-notes">
+          <label style="font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:6px">Episode Notes</label>
+          <textarea class="inline-edit" style="width:100%;min-height:60px;border:var(--border-thin);padding:12px" data-ep-field="notes" placeholder="Working notes, ideas, references for this episode...">${esc(ep.notes || '')}</textarea>
+        </div>
+      </div>
+      <div class="sb-tab-body" id="tab-beatsheet">
+        <div class="beat-sheet-editor">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <span class="t-label">Beat Sheet${beatSheet ? ' v' + beatSheet.version : ''}</span>
+            <span class="t-label" id="bs-status"></span>
+          </div>
+          <textarea id="bs-content" placeholder="Write your beat sheet here. Each beat on its own line.
+
+1. OPENING IMAGE -- The world before the story begins.
+2. THEME STATED -- A hint at the episode's moral question.
+3. SET-UP -- Introduce the characters, stakes, world.
+4. CATALYST -- The event that launches the story.
+5. DEBATE -- The character resists the call.
+6. BREAK INTO TWO -- The character commits to a new path.
+7. B STORY -- A subplot that carries the theme.
+8. MIDPOINT -- A twist raises the stakes.
+9. BAD GUYS CLOSE IN -- Pressure mounts from all sides.
+10. ALL IS LOST -- The lowest point.
+11. DARK NIGHT OF THE SOUL -- The character faces their flaw.
+12. BREAK INTO THREE -- A new insight or plan.
+13. FINALE -- The character acts on what they have learned.
+14. FINAL IMAGE -- The world transformed.">${esc(beatSheet?.content || '')}</textarea>
+        </div>
+      </div>
+      <div class="sb-tab-body" id="tab-script">
+        <div class="script-editor">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <span class="t-label">Script${script ? ' v' + script.version : ''} ${script?.page_count ? '/ ' + script.page_count + ' pages' : ''}</span>
+            <span class="t-label" id="sc-status"></span>
+          </div>
+          <textarea id="sc-content" placeholder="INT. LOCATION -- DAY
+
+Scene description. Setting the visual context.
+
+CHARACTER
+(direction)
+Dialogue goes here.
+
+CHARACTER 2
+Response dialogue.">${esc(typeof script?.content === 'string' ? script.content : (script?.content ? JSON.stringify(script.content) : ''))}</textarea>
+        </div>
       </div>
     </div>
   `;
@@ -865,6 +938,49 @@ async function renderStoryboard(epId) {
       },
     });
   });
+
+  // Tab switching
+  $$('.sb-tab').forEach(tab => tab.onclick = () => {
+    $$('.sb-tab').forEach(t => t.classList.remove('active'));
+    $$('.sb-tab-body').forEach(b => b.classList.remove('active'));
+    tab.classList.add('active');
+    const body = $(`#tab-${tab.dataset.tab}`);
+    if (body) body.classList.add('active');
+  });
+
+  // Beat sheet save
+  const saveBeatSheet = debounce(async () => {
+    const content = $('#bs-content').value;
+    const st = $('#bs-status');
+    if (beatSheet) {
+      await db.beatSheets.update(beatSheet.id, { content, updated_at: new Date().toISOString() });
+      beatSheet.content = content;
+    } else {
+      const created = await db.beatSheets.create({ episode_id: epId, content, version: 1 });
+      beatSheets.unshift(created);
+    }
+    if (st) { st.textContent = 'Saved'; setTimeout(() => st.textContent = '', 1500); }
+  });
+  const bsEl = $('#bs-content');
+  if (bsEl) bsEl.addEventListener('input', saveBeatSheet);
+
+  // Script save
+  const saveScript = debounce(async () => {
+    const content = $('#sc-content').value;
+    const pages = Math.max(1, Math.round(content.length / 3000));
+    const st = $('#sc-status');
+    if (script) {
+      await db.scripts.update(script.id, { content, page_count: pages, updated_at: new Date().toISOString() });
+      script.content = content;
+      script.page_count = pages;
+    } else {
+      const created = await db.scripts.create({ episode_id: epId, content, version: 1, page_count: pages });
+      scriptRows.unshift(created);
+    }
+    if (st) { st.textContent = 'Saved'; setTimeout(() => st.textContent = '', 1500); }
+  });
+  const scEl = $('#sc-content');
+  if (scEl) scEl.addEventListener('input', saveScript);
 }
 
 function renderCardMini(c) {
@@ -956,7 +1072,7 @@ function openCardPanel(card, epId) {
       <textarea id="cp-notes" rows="3" placeholder="Working notes for this card...">${esc(card.notes || '')}</textarea>
     </div>
   `, `
-    <button class="btn btn-red btn-sm" id="cp-delete">Delete Card</button>
+    <button class="btn btn-pink btn-sm" id="cp-delete">Delete Card</button>
     <button class="btn btn-black btn-sm" id="cp-done">Done</button>
   `);
 
@@ -1134,7 +1250,7 @@ function renderCharacters() {
   $('#main').innerHTML = `
     <div class="view">
       <div class="section-header">
-        <div class="section-header-left" style="background:var(--red);color:var(--white)"><span class="t-section" style="color:var(--white)">Cast</span></div>
+        <div class="section-header-left" style="background:var(--pink);color:var(--white)"><span class="t-section" style="color:var(--white)">Cast</span></div>
         <div class="section-header-title">
           <h2>Characters</h2>
           <span class="t-label">${chars.length} total</span>
@@ -1203,7 +1319,7 @@ function openCharacterPanel(charId) {
     </div>
     <div class="field"><label>Notes</label><textarea id="ch-notes" rows="3" placeholder="Working notes about this character...">${esc(c.notes || '')}</textarea></div>
   `, `
-    <button class="btn btn-red btn-sm" id="ch-delete">Delete Character</button>
+    <button class="btn btn-pink btn-sm" id="ch-delete">Delete Character</button>
     <button class="btn btn-black btn-sm" id="ch-done">Done</button>
   `);
 
@@ -1400,7 +1516,7 @@ function openResearchPanel(resId) {
       </div>
     </div>
   `, `
-    <button class="btn btn-red btn-sm" id="rs-delete">Delete</button>
+    <button class="btn btn-pink btn-sm" id="rs-delete">Delete</button>
     <button class="btn btn-black btn-sm" id="rs-done">Done</button>
   `);
 
