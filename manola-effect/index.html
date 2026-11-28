@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manola Effect — Writers' Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-0:#07080c;--bg-1:#0e1017;--bg-2:#161821;--bg-3:#1e2130;--bg-4:#262a3a;
+  --border:#2a2e40;--border-light:#363b52;
+  --text-1:#e8e6e3;--text-2:#9a9caa;--text-3:#5e6072;
+  --accent:#c9a55a;--accent-hover:#d4b76a;--accent-dim:rgba(201,165,90,.15);
+  --thread-a:#5b8def;--thread-b:#ef5b8d;--thread-c:#5bef8d;--thread-d:#efb85b;
+  --danger:#ef4444;--danger-dim:rgba(239,68,68,.12);
+  --success:#22c55e;
+  --radius:6px;--radius-lg:10px;
+  --sidebar-w:220px;--panel-w:400px;
+  --font:Inter,system-ui,-apple-system,sans-serif;
+  --mono:'Courier Prime',monospace;
+}
+html{height:100%}
+body{font-family:var(--font);font-size:14px;line-height:1.55;color:var(--text-1);background:var(--bg-0);height:100%;overflow:hidden;display:flex}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--accent-hover)}
+::selection{background:var(--accent);color:var(--bg-0)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--border-light)}
+
+/* --- Sidebar --- */
+#sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);height:100%;background:var(--bg-1);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:20}
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.sidebar-logo span{font-size:11px;color:var(--text-3);display:block;margin-top:2px}
+.sidebar-nav{flex:1;padding:12px 8px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);color:var(--text-2);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.nav-item:hover{background:var(--bg-3);color:var(--text-1)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent)}
+.nav-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.nav-divider{height:1px;background:var(--border);margin:8px 12px}
+.sidebar-footer{padding:12px 18px;border-top:1px solid var(--border);font-size:11px;color:var(--text-3)}
+
+/* --- Main --- */
+#main{flex:1;height:100%;overflow-y:auto;padding:0;position:relative}
+.view{padding:28px 32px;max-width:1200px;min-height:100%}
+.view-wide{max-width:none}
+
+/* --- Typography --- */
+h2{font-size:22px;font-weight:700;margin-bottom:4px}
+h3{font-size:16px;font-weight:600}
+.subtitle{color:var(--text-2);font-size:13px;margin-bottom:20px}
+
+/* --- Buttons --- */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;border:none;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.btn-primary{background:var(--accent);color:var(--bg-0)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{background:transparent;color:var(--text-2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg-3);color:var(--text-1);border-color:var(--border-light)}
+.btn-danger{background:var(--danger-dim);color:var(--danger);border:1px solid transparent}
+.btn-danger:hover{border-color:var(--danger)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{padding:6px;border-radius:var(--radius);background:transparent;border:none;color:var(--text-3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn-icon:hover{background:var(--bg-3);color:var(--text-1)}
+.btn-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* --- Forms --- */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+input[type=text],input[type=number],textarea,select{width:100%;padding:8px 10px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-1);font-size:13px;font-family:var(--font);line-height:1.5;outline:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:60px}
+.inline-edit{background:transparent;border:1px solid transparent;padding:4px 6px;border-radius:var(--radius);transition:all .15s}
+.inline-edit:hover{border-color:var(--border)}
+.inline-edit:focus{background:var(--bg-2);border-color:var(--accent)}
+
+/* --- Dashboard --- */
+.series-header{margin-bottom:28px}
+.series-title{font-size:32px;font-weight:700;letter-spacing:.02em;color:var(--text-1);width:100%}
+.series-logline{font-size:15px;color:var(--text-2);width:100%;margin-top:6px;min-height:24px}
+.episode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:16px}
+.ep-card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:all .15s;position:relative}
+.ep-card:hover{border-color:var(--border-light);background:var(--bg-3);transform:translateY(-1px)}
+.ep-num{font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
+.ep-title{font-size:15px;font-weight:600;margin-top:4px;min-height:22px}
+.ep-allegory{font-size:12px;color:var(--text-2);margin-top:6px;min-height:18px;font-style:italic}
+.ep-meta{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ep-status{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--bg-4);color:var(--text-2);font-weight:500;text-transform:capitalize}
+.ep-cards-count{font-size:11px;color:var(--text-3)}
+.ep-add{border:2px dashed var(--border);background:transparent;display:flex;align-items:center;justify-content:center;min-height:120px;color:var(--text-3);font-size:13px;font-weight:500;cursor:pointer}
+.ep-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* --- Storyboard --- */
+.sb-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.sb-back{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-2);cursor:pointer;margin-bottom:8px}
+.sb-back:hover{color:var(--accent)}
+.sb-back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.sb-title{font-size:20px;font-weight:700}
+.sb-ep-fields{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sb-ep-fields .field{margin-bottom:0;flex:1;min-width:200px}
+.sb-grid{display:grid;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.sb-corner{background:var(--bg-1);padding:10px;font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:center}
+.sb-act-header{background:var(--bg-1);padding:10px 14px;font-size:12px;font-weight:600;color:var(--text-2);text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.sb-thread-label{background:var(--bg-1);padding:10px 14px;font-size:13px;font-weight:600;display:flex;align-items:flex-start;justify-content:center;writing-mode:horizontal-tb;min-width:50px}
+.sb-thread-label.thread-a{color:var(--thread-a)}
+.sb-thread-label.thread-b{color:var(--thread-b)}
+.sb-thread-label.thread-c{color:var(--thread-c)}
+.sb-thread-label.thread-d{color:var(--thread-d)}
+.sb-cell{background:var(--bg-0);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.sb-cell .add-card{opacity:0;transition:opacity .15s;margin-top:auto}
+.sb-cell:hover .add-card{opacity:1}
+
+/* --- Story Card --- */
+.s-card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;cursor:grab;transition:all .15s;border-left:3px solid var(--border)}
+.s-card:hover{border-color:var(--border-light);background:var(--bg-3)}
+.s-card.thread-a{border-left-color:var(--thread-a)}
+.s-card.thread-b{border-left-color:var(--thread-b)}
+.s-card.thread-c{border-left-color:var(--thread-c)}
+.s-card.thread-d{border-left-color:var(--thread-d)}
+.s-card-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.s-card-preview{font-size:12px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-card-heading{font-size:10px;color:var(--text-3);font-family:var(--mono);margin-bottom:4px;text-transform:uppercase}
+.s-card-footer{display:flex;align-items:center;gap:4px;margin-top:6px}
+.theme-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.s-card-dur{font-size:10px;color:var(--text-3);margin-left:auto}
+.s-card.sortable-ghost{opacity:.4}
+.s-card.sortable-chosen{box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.add-card{padding:5px 8px;font-size:12px;color:var(--text-3);background:transparent;border:1px dashed var(--border);border-radius:var(--radius);cursor:pointer;text-align:center;transition:all .15s;width:100%}
+.add-card:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* --- Side Panel --- */
+#panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+#panel-overlay.open{opacity:1;pointer-events:all}
+#panel{position:fixed;top:0;right:0;width:var(--panel-w);max-width:90vw;height:100%;background:var(--bg-1);border-left:1px solid var(--border);z-index:31;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
+#panel.open{transform:translateX(0)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.panel-head h3{font-size:14px;font-weight:600}
+.panel-body{flex:1;overflow-y:auto;padding:20px}
+.panel-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:space-between}
+
+/* --- Characters --- */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.char-card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:all .15s}
+.char-card:hover{border-color:var(--border-light);background:var(--bg-3)}
+.char-avatar{width:48px;height:48px;border-radius:50%;background:var(--bg-4);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--text-3);margin-bottom:10px;overflow:hidden}
+.char-avatar img{width:100%;height:100%;object-fit:cover}
+.char-name{font-size:15px;font-weight:600}
+.char-desc{font-size:12px;color:var(--text-2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.char-eps{font-size:11px;color:var(--text-3);margin-top:8px}
+.char-add{border:2px dashed var(--border);background:transparent;display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--text-3);font-size:13px;font-weight:500;cursor:pointer;border-radius:var(--radius-lg)}
+.char-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* --- Research --- */
+.research-list{display:flex;flex-direction:column;gap:10px}
+.research-item{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:all .15s}
+.research-item:hover{border-color:var(--border-light);background:var(--bg-3)}
+.research-type{font-size:10px;padding:2px 8px;border-radius:10px;background:var(--bg-4);color:var(--text-2);font-weight:500;text-transform:uppercase;letter-spacing:.04em;display:inline-block;margin-bottom:6px}
+.research-title{font-size:15px;font-weight:600}
+.research-synopsis{font-size:13px;color:var(--text-2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* --- Themes --- */
+.theme-list{display:flex;flex-direction:column;gap:8px}
+.theme-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);transition:all .15s}
+.theme-row:hover{background:var(--bg-3)}
+.theme-swatch{width:24px;height:24px;border-radius:50%;flex-shrink:0;cursor:pointer;border:2px solid transparent;transition:border-color .15s}
+.theme-swatch:hover{border-color:var(--text-1)}
+.theme-name-input{background:transparent;border:none;color:var(--text-1);font-size:14px;font-weight:500;flex:1;padding:2px 4px;outline:none;font-family:var(--font)}
+.theme-name-input:focus{background:var(--bg-3);border-radius:var(--radius)}
+.theme-desc{flex:2;font-size:12px;color:var(--text-2)}
+
+/* --- Settings --- */
+.settings-section{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.settings-section h3{margin-bottom:14px}
+.counter{display:flex;align-items:center;gap:10px}
+.counter button{width:32px;height:32px;border-radius:var(--radius);background:var(--bg-3);border:1px solid var(--border);color:var(--text-1);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.counter button:hover{background:var(--bg-4);border-color:var(--border-light)}
+.counter span{font-size:20px;font-weight:600;min-width:40px;text-align:center}
+
+/* --- Toast --- */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast-msg{padding:8px 16px;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius);font-size:13px;color:var(--text-1);box-shadow:0 4px 16px rgba(0,0,0,.3);opacity:0;transform:translateY(10px);animation:toast-in .2s forwards}
+@keyframes toast-in{to{opacity:1;transform:translateY(0)}}
+
+/* --- Thread toggles --- */
+.thread-btns{display:flex;gap:4px}
+.thread-btn{padding:4px 12px;border-radius:var(--radius);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-2);transition:all .15s}
+.thread-btn:hover{background:var(--bg-3)}
+.thread-btn.sel-a{background:var(--thread-a);color:#fff;border-color:var(--thread-a)}
+.thread-btn.sel-b{background:var(--thread-b);color:#fff;border-color:var(--thread-b)}
+.thread-btn.sel-c{background:var(--thread-c);color:#fff;border-color:var(--thread-c)}
+.thread-btn.sel-d{background:var(--thread-d);color:#fff;border-color:var(--thread-d)}
+
+/* --- Theme tags --- */
+.theme-tags{display:flex;flex-wrap:wrap;gap:6px}
+.theme-tag{display:flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-2);transition:all .15s}
+.theme-tag:hover{background:var(--bg-3)}
+.theme-tag.active{border-color:currentColor}
+.theme-tag .dot{width:8px;height:8px;border-radius:50%}
+
+/* --- Loading --- */
+.loading{display:flex;align-items:center;justify-content:center;padding:60px;color:var(--text-3)}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* --- Confirm dialog --- */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:center;justify-content:center}
+.confirm-box{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;max-width:380px;width:90%}
+.confirm-box p{margin-bottom:16px;font-size:14px;line-height:1.5}
+.confirm-box .actions{display:flex;gap:8px;justify-content:flex-end}
+
+/* --- Colour picker --- */
+.colour-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:8px}
+.colour-opt{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .12s}
+.colour-opt:hover,.colour-opt.active{border-color:#fff;transform:scale(1.15)}
+
+/* --- Music refs --- */
+.music-ref{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.music-ref:last-child{border-bottom:none}
+.music-ref input{flex:1}
+.music-ref .btn-icon{flex-shrink:0}
+
+/* --- Responsive --- */
+@media(max-width:900px){
+  #sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);z-index:25;transition:transform .25s}
+  #sidebar.open{transform:translateX(0)}
+  .view{padding:20px 16px}
+  .sb-grid{font-size:12px}
+  #panel{width:100%;max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Manola Effect</h1>
+    <span>Writers' Room</span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-view="characters">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 014-4h6a4 4 0 014 4v2"/><circle cx="19" cy="7" r="2.5"/><path d="M19 15a3 3 0 013 3v3"/></svg>
+      Characters
+    </div>
+    <div class="nav-item" data-view="research">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      Research
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" data-view="themes">
+      <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12a10 10 0 005 8.66"/></svg>
+      Themes
+    </div>
+    <div class="nav-item" data-view="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </div>
+  </div>
+  <div class="sidebar-footer">Paul &amp; Glenn</div>
+</nav>
+
+<main id="main"></main>
+
+<div id="panel-overlay"></div>
+<div id="panel">
+  <div class="panel-head"><h3 id="panel-title"></h3><button class="btn-icon" id="panel-close"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="panel-body" id="panel-body"></div>
+  <div class="panel-foot" id="panel-foot"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===================== Configuration =====================
+
+const SB_URL = 'https://eaqzeyupfoxpaxybyzvj.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhcXpleXVwZm94cGF4eWJ5enZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NDE4NjksImV4cCI6MjExMTQxNzg2OX0.C699nFnxwznC4Ltoi0rU3P2DhuEPapV8MhXKe80399E';
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+const THREADS = ['A','B','C','D'];
+const THREAD_COLOURS = {A:'var(--thread-a)',B:'var(--thread-b)',C:'var(--thread-c)',D:'var(--thread-d)'};
+const STATUS_ORDER = ['outline','cards','beat_sheet','script','draft','final'];
+const COLOUR_PRESETS = [
+  '#c9a55a','#ef5b8d','#5b8def','#5bef8d','#efb85b',
+  '#a855f7','#ec4899','#06b6d4','#f97316','#84cc16',
+  '#6366f1','#14b8a6','#f43f5e','#8b5cf6','#eab308','#64748b'
+];
+
+// ===================== State =====================
+
+const S = {
+  series: null,
+  episodes: [],
+  characters: [],
+  themes: [],
+  research: [],
+  cards: {},       // episodeId -> card[]
+  cardThemes: {},  // cardId -> themeId[]
+  charEps: {},     // charId -> [{episode_id, role}]
+  seasonArc: null,
+  _loaded: false,
+};
+
+// ===================== Data Layer =====================
+
+function tbl(name) {
+  return {
+    async list(opts = {}) {
+      let q = sb.from(name).select(opts.select || '*');
+      if (opts.order) q = q.order(opts.order, { ascending: opts.asc !== false });
+      if (opts.eq) Object.entries(opts.eq).forEach(([k,v]) => q = q.eq(k, v));
+      const { data, error } = await q;
+      if (error) throw error;
+      return data || [];
+    },
+    async get(id) {
+      const { data, error } = await sb.from(name).select('*').eq('id', id).single();
+      if (error) throw error;
+      return data;
+    },
+    async create(row) {
+      const { data, error } = await sb.from(name).insert(row).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async update(id, up) {
+      const { data, error } = await sb.from(name).update(up).eq('id', id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async del(id) {
+      const { error } = await sb.from(name).delete().eq('id', id);
+      if (error) throw error;
+    },
+    async delWhere(col, val) {
+      const { error } = await sb.from(name).delete().eq(col, val);
+      if (error) throw error;
+    },
+  };
+}
+
+const db = {
+  series: tbl('series'),
+  episodes: tbl('episodes'),
+  characters: tbl('characters'),
+  charEps: tbl('character_episodes'),
+  cards: tbl('story_cards'),
+  cardThemes: tbl('card_themes'),
+  themes: tbl('themes'),
+  research: tbl('research'),
+  beatSheets: tbl('beat_sheets'),
+  scripts: tbl('scripts'),
+  arc: tbl('season_arc'),
+  continuity: tbl('continuity'),
+};
+
+async function loadAll() {
+  const [seriesArr, episodes, characters, themes, research, charEps, arc] = await Promise.all([
+    db.series.list(),
+    db.episodes.list({ order: 'number' }),
+    db.characters.list({ order: 'name' }),
+    db.themes.list({ order: 'sort_order' }),
+    db.research.list({ order: 'created_at', asc: false }),
+    db.charEps.list(),
+    db.arc.list(),
+  ]);
+  S.series = seriesArr[0] || null;
+  S.episodes = episodes;
+  S.characters = characters;
+  S.themes = themes;
+  S.research = research;
+  S.seasonArc = arc[0] || null;
+  S.charEps = {};
+  charEps.forEach(ce => {
+    (S.charEps[ce.character_id] = S.charEps[ce.character_id] || []).push(ce);
+  });
+  S._loaded = true;
+}
+
+async function loadEpisodeCards(epId) {
+  if (S.cards[epId]) return S.cards[epId];
+  const [cards, ct] = await Promise.all([
+    db.cards.list({ eq: { episode_id: epId }, order: 'position' }),
+    db.cardThemes.list(),
+  ]);
+  S.cards[epId] = cards;
+  S.cardThemes = {};
+  ct.forEach(r => {
+    (S.cardThemes[r.card_id] = S.cardThemes[r.card_id] || []).push(r.theme_id);
+  });
+  return cards;
+}
+
+// ===================== Utilities =====================
+
+const esc = s => s ? s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : '';
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function debounce(fn, ms = 600) {
+  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast-msg';
+  el.textContent = msg;
+  $('#toast').appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+function confirm(msg) {
+  return new Promise(res => {
+    const d = document.createElement('div');
+    d.className = 'confirm-overlay';
+    d.innerHTML = `<div class="confirm-box"><p>${esc(msg)}</p><div class="actions"><button class="btn btn-ghost" data-r="0">Cancel</button><button class="btn btn-danger" data-r="1">Delete</button></div></div>`;
+    document.body.appendChild(d);
+    d.querySelectorAll('button').forEach(b => b.onclick = () => { d.remove(); res(b.dataset.r === '1'); });
+  });
+}
+
+function openPanel(title, bodyHtml, footHtml) {
+  $('#panel-title').textContent = title;
+  $('#panel-body').innerHTML = bodyHtml;
+  $('#panel-foot').innerHTML = footHtml || '';
+  $('#panel').classList.add('open');
+  $('#panel-overlay').classList.add('open');
+}
+
+function closePanel() {
+  $('#panel').classList.remove('open');
+  $('#panel-overlay').classList.remove('open');
+}
+
+// ===================== Router =====================
+
+let currentView = 'dashboard';
+let currentParams = {};
+
+function navigate(view, params = {}) {
+  window.location.hash = view + (params.id ? '/' + params.id : '');
+}
+
+function handleRoute() {
+  const hash = (window.location.hash || '#dashboard').slice(1);
+  const [view, ...rest] = hash.split('/');
+  currentView = view || 'dashboard';
+  currentParams = { id: rest[0] };
+
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === currentView));
+
+  closePanel();
+  renderView();
+}
+
+async function renderView() {
+  const m = $('#main');
+  if (!S._loaded) {
+    m.innerHTML = '<div class="loading"><span class="spin"></span> Loading...</div>';
+    await loadAll();
+  }
+  switch (currentView) {
+    case 'dashboard': renderDashboard(); break;
+    case 'storyboard': await renderStoryboard(currentParams.id); break;
+    case 'characters': renderCharacters(); break;
+    case 'character': await renderCharacterDetail(currentParams.id); break;
+    case 'research': renderResearch(); break;
+    case 'themes': renderThemes(); break;
+    case 'settings': renderSettings(); break;
+    default: renderDashboard();
+  }
+}
+
+// ===================== Dashboard View =====================
+
+function renderDashboard() {
+  const s = S.series;
+  if (!s) { $('#main').innerHTML = '<div class="loading">No series data.</div>'; return; }
+
+  const episodeCards = S.episodes.map(ep => `
+    <div class="ep-card" data-ep="${ep.id}">
+      <div class="ep-num">Episode ${ep.number}</div>
+      <div class="ep-title">${esc(ep.title) || '<span style="color:var(--text-3)">Untitled</span>'}</div>
+      <div class="ep-allegory">${esc(ep.allegory_source) || ''}</div>
+      <div class="ep-meta">
+        <span class="ep-status">${ep.status || 'outline'}</span>
+      </div>
+    </div>
+  `).join('');
+
+  $('#main').innerHTML = `
+    <div class="view">
+      <div class="series-header">
+        <input class="series-title inline-edit" value="${esc(s.title)}" data-field="title" placeholder="Series Title">
+        <textarea class="series-logline inline-edit" data-field="logline" placeholder="One-line premise for the series..." rows="1">${esc(s.logline || '')}</textarea>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <h3>Season 1 &middot; ${S.episodes.length} Episodes</h3>
+      </div>
+      <div class="episode-grid">
+        ${episodeCards}
+      </div>
+      <div style="margin-top:28px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <h3>Season Arc</h3>
+        </div>
+        <textarea class="inline-edit" style="width:100%;min-height:80px" data-arc="premise" placeholder="The overarching premise of the season...">${esc(S.seasonArc?.premise || '')}</textarea>
+        <textarea class="inline-edit" style="width:100%;min-height:60px;margin-top:8px" data-arc="central_question" placeholder="The central question the season asks...">${esc(S.seasonArc?.central_question || '')}</textarea>
+      </div>
+    </div>
+  `;
+
+  // Episode card clicks
+  $$('.ep-card').forEach(el => el.onclick = () => navigate('storyboard', { id: el.dataset.ep }));
+
+  // Inline edits: series fields
+  const saveSeries = debounce(async (field, val) => {
+    await db.series.update(S.series.id, { [field]: val });
+    S.series[field] = val;
+    toast('Saved');
+  });
+  $$('[data-field]').forEach(el => el.oninput = () => saveSeries(el.dataset.field, el.value));
+
+  // Season arc edits
+  const saveArc = debounce(async (field, val) => {
+    if (!S.seasonArc) return;
+    await db.arc.update(S.seasonArc.id, { [field]: val });
+    S.seasonArc[field] = val;
+    toast('Saved');
+  });
+  $$('[data-arc]').forEach(el => el.oninput = () => saveArc(el.dataset.arc, el.value));
+
+  // Auto-resize textareas
+  $$('textarea.inline-edit').forEach(ta => {
+    const resize = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+    resize();
+    ta.addEventListener('input', resize);
+  });
+}
+
+// ===================== Storyboard View =====================
+
+async function renderStoryboard(epId) {
+  const m = $('#main');
+  const ep = S.episodes.find(e => e.id === epId);
+  if (!ep) { navigate('dashboard'); return; }
+
+  m.innerHTML = '<div class="loading"><span class="spin"></span> Loading storyboard...</div>';
+  const cards = await loadEpisodeCards(epId);
+  const acts = ep.act_count || S.series?.default_act_count || 3;
+
+  // Build grid: columns = acts, rows = threads
+  const cols = acts + 1; // +1 for thread labels
+  let gridHtml = `<div class="sb-grid" style="grid-template-columns:50px repeat(${acts},1fr)">`;
+
+  // Header row
+  gridHtml += '<div class="sb-corner"></div>';
+  for (let a = 1; a <= acts; a++) gridHtml += `<div class="sb-act-header">Act ${a}</div>`;
+
+  // Thread rows
+  THREADS.forEach(t => {
+    gridHtml += `<div class="sb-thread-label thread-${t.toLowerCase()}">Plot ${t}</div>`;
+    for (let a = 1; a <= acts; a++) {
+      const cellCards = cards
+        .filter(c => c.plot_thread === t && c.act_number === a)
+        .sort((x, y) => x.position - y.position);
+      const cardsHtml = cellCards.map(c => renderCardMini(c)).join('');
+      gridHtml += `<div class="sb-cell" data-act="${a}" data-thread="${t}">${cardsHtml}<button class="add-card" data-act="${a}" data-thread="${t}">+ Card</button></div>`;
+    }
+  });
+  gridHtml += '</div>';
+
+  m.innerHTML = `
+    <div class="view view-wide">
+      <div class="sb-back" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        All Episodes
+      </div>
+      <div class="sb-header">
+        <div style="flex:1">
+          <div class="sb-title">
+            <span style="color:var(--text-3);font-weight:500">Ep ${ep.number}</span>
+            <input class="inline-edit" style="font-size:20px;font-weight:700;width:300px" value="${esc(ep.title || '')}" data-ep-field="title" placeholder="Episode Title">
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="navigate('storyboard',{id:'${prevEp(ep)?.id || ''}'});" ${!prevEp(ep)?'disabled style="opacity:.3"':''}>Prev</button>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('storyboard',{id:'${nextEp(ep)?.id || ''}'});" ${!nextEp(ep)?'disabled style="opacity:.3"':''}>Next</button>
+        </div>
+      </div>
+      <div class="sb-ep-fields">
+        <div class="field">
+          <label>Allegory Source</label>
+          <input type="text" value="${esc(ep.allegory_source || '')}" data-ep-field="allegory_source" placeholder="e.g. Le Guin, The Ones Who Walk Away from Omelas">
+        </div>
+        <div class="field">
+          <label>Moral Dilemma</label>
+          <input type="text" value="${esc(ep.moral_dilemma || '')}" data-ep-field="moral_dilemma" placeholder="The central question this episode asks">
+        </div>
+        <div class="field">
+          <label>Logline</label>
+          <input type="text" value="${esc(ep.logline || '')}" data-ep-field="logline" placeholder="One-sentence summary">
+        </div>
+      </div>
+      ${gridHtml}
+      <div style="margin-top:20px">
+        <div class="field">
+          <label>Episode Notes</label>
+          <textarea class="inline-edit" style="width:100%;min-height:60px" data-ep-field="notes" placeholder="Working notes, ideas, references...">${esc(ep.notes || '')}</textarea>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Save episode fields
+  const saveEp = debounce(async (field, val) => {
+    await db.episodes.update(ep.id, { [field]: val });
+    ep[field] = val;
+    toast('Saved');
+  });
+  $$('[data-ep-field]').forEach(el => el.oninput = () => saveEp(el.dataset.epField, el.value));
+
+  // Add card buttons
+  $$('.add-card').forEach(btn => btn.onclick = async () => {
+    const act = parseInt(btn.dataset.act);
+    const thread = btn.dataset.thread;
+    const existing = (S.cards[epId] || []).filter(c => c.plot_thread === thread && c.act_number === act);
+    const card = await db.cards.create({
+      episode_id: epId,
+      plot_thread: thread,
+      act_number: act,
+      position: existing.length,
+      title: '',
+      content: '',
+    });
+    S.cards[epId].push(card);
+    openCardPanel(card, epId);
+    renderStoryboard(epId);
+  });
+
+  // Card clicks
+  $$('.s-card').forEach(el => el.onclick = () => {
+    const card = (S.cards[epId] || []).find(c => c.id === el.dataset.id);
+    if (card) openCardPanel(card, epId);
+  });
+
+  // Drag and drop
+  $$('.sb-cell').forEach(cell => {
+    new Sortable(cell, {
+      group: 'cards',
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      filter: '.add-card',
+      onEnd: async (evt) => {
+        const cardId = evt.item.dataset.id;
+        const newAct = parseInt(evt.to.dataset.act);
+        const newThread = evt.to.dataset.thread;
+        // Reorder all cards in target cell
+        const cellCards = Array.from(evt.to.querySelectorAll('.s-card'));
+        for (let i = 0; i < cellCards.length; i++) {
+          const cid = cellCards[i].dataset.id;
+          const c = S.cards[epId].find(x => x.id === cid);
+          if (c) {
+            c.act_number = newAct;
+            c.plot_thread = newThread;
+            c.position = i;
+            db.cards.update(cid, { act_number: newAct, plot_thread: newThread, position: i });
+          }
+        }
+        toast('Reordered');
+      },
+    });
+  });
+}
+
+function renderCardMini(c) {
+  const themes = (S.cardThemes[c.id] || []).map(tid => S.themes.find(t => t.id === tid)).filter(Boolean);
+  const dots = themes.map(t => `<span class="theme-dot" style="background:${t.colour}" title="${esc(t.name)}"></span>`).join('');
+  return `
+    <div class="s-card thread-${c.plot_thread.toLowerCase()}" data-id="${c.id}">
+      ${c.scene_heading ? `<div class="s-card-heading">${esc(c.scene_heading)}</div>` : ''}
+      <div class="s-card-title">${esc(c.title) || '<span style="color:var(--text-3)">New card</span>'}</div>
+      ${c.content ? `<div class="s-card-preview">${esc(c.content)}</div>` : ''}
+      <div class="s-card-footer">
+        ${dots}
+        ${c.duration_minutes ? `<span class="s-card-dur">${c.duration_minutes}m</span>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function prevEp(ep) { return S.episodes.find(e => e.number === ep.number - 1); }
+function nextEp(ep) { return S.episodes.find(e => e.number === ep.number + 1); }
+
+// ===================== Card Side Panel =====================
+
+function openCardPanel(card, epId) {
+  const ep = S.episodes.find(e => e.id === epId);
+  const acts = ep?.act_count || S.series?.default_act_count || 3;
+  const themes = S.themes;
+  const cardThemeIds = S.cardThemes[card.id] || [];
+
+  const threadBtns = THREADS.map(t =>
+    `<button class="thread-btn ${card.plot_thread === t ? 'sel-' + t.toLowerCase() : ''}" data-t="${t}">Plot ${t}</button>`
+  ).join('');
+
+  const actBtns = Array.from({length: acts}, (_, i) =>
+    `<button class="thread-btn ${card.act_number === i+1 ? 'sel-a' : ''}" data-a="${i+1}">Act ${i+1}</button>`
+  ).join('');
+
+  const themeTags = themes.map(t => {
+    const active = cardThemeIds.includes(t.id);
+    return `<button class="theme-tag ${active ? 'active' : ''}" data-tid="${t.id}" style="${active ? 'color:'+t.colour+';border-color:'+t.colour : ''}"><span class="dot" style="background:${t.colour}"></span>${esc(t.name)}</button>`;
+  }).join('');
+
+  // Scene heading split
+  let shPrefix = '', shBody = '';
+  if (card.scene_heading) {
+    const m = card.scene_heading.match(/^(INT\.|EXT\.|INT\.\/EXT\.)\s*(.*)/i);
+    if (m) { shPrefix = m[1].toUpperCase(); shBody = m[2]; }
+    else shBody = card.scene_heading;
+  }
+
+  openPanel('Edit Card', `
+    <div class="field">
+      <label>Scene Heading</label>
+      <div style="display:flex;gap:6px">
+        <select id="cp-sh-pre" style="width:auto;min-width:90px">
+          <option value="">--</option>
+          <option value="INT." ${shPrefix==='INT.'?'selected':''}>INT.</option>
+          <option value="EXT." ${shPrefix==='EXT.'?'selected':''}>EXT.</option>
+          <option value="INT./EXT." ${shPrefix==='INT./EXT.'?'selected':''}>INT./EXT.</option>
+        </select>
+        <input type="text" id="cp-sh-body" value="${esc(shBody)}" placeholder="LOCATION - DAY/NIGHT" style="text-transform:uppercase;font-family:var(--mono);font-size:12px">
+      </div>
+    </div>
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="cp-title" value="${esc(card.title || '')}">
+    </div>
+    <div class="field">
+      <label>Content</label>
+      <textarea id="cp-content" rows="8">${esc(card.content || '')}</textarea>
+    </div>
+    <div class="field">
+      <label>Plot Thread</label>
+      <div class="thread-btns" id="cp-threads">${threadBtns}</div>
+    </div>
+    <div class="field">
+      <label>Act</label>
+      <div class="thread-btns" id="cp-acts">${actBtns}</div>
+    </div>
+    <div class="field">
+      <label>Themes</label>
+      <div class="theme-tags" id="cp-themes">${themeTags || '<span style="color:var(--text-3);font-size:12px">No themes yet. Create them in the Themes section.</span>'}</div>
+    </div>
+    <div class="field">
+      <label>Duration (minutes)</label>
+      <input type="number" id="cp-dur" value="${card.duration_minutes || ''}" min="0" step="0.5" placeholder="Estimated screen time">
+    </div>
+    <div class="field">
+      <label>Notes</label>
+      <textarea id="cp-notes" rows="3">${esc(card.notes || '')}</textarea>
+    </div>
+  `, `
+    <button class="btn btn-danger btn-sm" id="cp-delete">Delete Card</button>
+    <button class="btn btn-primary btn-sm" id="cp-done">Done</button>
+  `);
+
+  // Auto-save
+  const save = debounce(async () => {
+    const pre = $('#cp-sh-pre').value;
+    const body = $('#cp-sh-body').value.trim();
+    const heading = pre && body ? pre + ' ' + body : body;
+    const up = {
+      title: $('#cp-title').value,
+      content: $('#cp-content').value,
+      scene_heading: heading,
+      duration_minutes: parseFloat($('#cp-dur').value) || null,
+      notes: $('#cp-notes').value,
+    };
+    await db.cards.update(card.id, up);
+    Object.assign(card, up);
+    toast('Saved');
+  });
+
+  ['cp-title','cp-content','cp-sh-pre','cp-sh-body','cp-dur','cp-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', save);
+  });
+
+  // Thread buttons
+  $('#cp-threads').onclick = async (e) => {
+    const btn = e.target.closest('[data-t]');
+    if (!btn) return;
+    card.plot_thread = btn.dataset.t;
+    await db.cards.update(card.id, { plot_thread: card.plot_thread });
+    renderStoryboard(epId);
+    openCardPanel(card, epId);
+  };
+
+  // Act buttons
+  $('#cp-acts').onclick = async (e) => {
+    const btn = e.target.closest('[data-a]');
+    if (!btn) return;
+    card.act_number = parseInt(btn.dataset.a);
+    await db.cards.update(card.id, { act_number: card.act_number });
+    renderStoryboard(epId);
+    openCardPanel(card, epId);
+  };
+
+  // Theme tags
+  $('#cp-themes').onclick = async (e) => {
+    const btn = e.target.closest('[data-tid]');
+    if (!btn) return;
+    const tid = btn.dataset.tid;
+    const existing = (S.cardThemes[card.id] || []);
+    if (existing.includes(tid)) {
+      await sb.from('card_themes').delete().eq('card_id', card.id).eq('theme_id', tid);
+      S.cardThemes[card.id] = existing.filter(x => x !== tid);
+    } else {
+      await db.cardThemes.create({ card_id: card.id, theme_id: tid });
+      S.cardThemes[card.id] = [...existing, tid];
+    }
+    renderStoryboard(epId);
+    openCardPanel(card, epId);
+  };
+
+  // Delete
+  $('#cp-delete').onclick = async () => {
+    if (await confirm('Delete this card? This cannot be undone.')) {
+      await db.cards.del(card.id);
+      S.cards[epId] = (S.cards[epId] || []).filter(c => c.id !== card.id);
+      delete S.cardThemes[card.id];
+      closePanel();
+      renderStoryboard(epId);
+    }
+  };
+
+  // Done
+  $('#cp-done').onclick = () => {
+    closePanel();
+    renderStoryboard(epId);
+  };
+}
+
+// ===================== Characters View =====================
+
+function renderCharacters() {
+  const chars = S.characters;
+  const charCards = chars.map(c => {
+    const eps = (S.charEps[c.id] || []).length;
+    const initial = (c.name || '?')[0].toUpperCase();
+    return `
+      <div class="char-card" data-id="${c.id}">
+        <div class="char-avatar">${c.image_url ? `<img src="${esc(c.image_url)}" alt="">` : initial}</div>
+        <div class="char-name">${esc(c.name)}</div>
+        <div class="char-desc">${esc(c.description || '')}</div>
+        <div class="char-eps">${eps ? eps + ' episode' + (eps>1?'s':'') : 'No episodes yet'}</div>
+      </div>
+    `;
+  }).join('');
+
+  $('#main').innerHTML = `
+    <div class="view">
+      <h2>Characters</h2>
+      <p class="subtitle">The cast of Manola Effect</p>
+      <div class="char-grid">
+        ${charCards}
+        <div class="char-add" id="char-add">+ New Character</div>
+      </div>
+    </div>
+  `;
+
+  $$('.char-card').forEach(el => el.onclick = () => openCharacterPanel(el.dataset.id));
+
+  $('#char-add').onclick = async () => {
+    const c = await db.characters.create({ name: 'New Character' });
+    S.characters.push(c);
+    openCharacterPanel(c.id);
+    renderCharacters();
+  };
+}
+
+function openCharacterPanel(charId) {
+  const c = S.characters.find(x => x.id === charId);
+  if (!c) return;
+
+  const musicRefs = c.music_refs || [];
+  const musicHtml = musicRefs.map((r, i) => `
+    <div class="music-ref">
+      <input type="text" value="${esc(r.title || '')}" placeholder="Song title" data-mi="${i}" data-mf="title">
+      <input type="text" value="${esc(r.artist || '')}" placeholder="Artist" data-mi="${i}" data-mf="artist">
+      <input type="text" value="${esc(r.url || '')}" placeholder="Link (Spotify, YouTube...)" data-mi="${i}" data-mf="url">
+      <button class="btn-icon" data-mrem="${i}"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+  `).join('');
+
+  const epCheckboxes = S.episodes.map(ep => {
+    const ce = (S.charEps[charId] || []).find(x => x.episode_id === ep.id);
+    return `<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:3px 0">
+      <input type="checkbox" data-epid="${ep.id}" ${ce ? 'checked' : ''}>
+      <span>Ep ${ep.number}${ep.title ? ': ' + esc(ep.title) : ''}</span>
+      ${ce ? `<select data-role-ep="${ep.id}" style="margin-left:auto;width:auto;padding:2px 6px;font-size:11px"><option ${ce.role==='lead'?'selected':''}>lead</option><option ${ce.role==='supporting'?'selected':''}>supporting</option><option ${ce.role==='guest'?'selected':''}>guest</option><option ${ce.role==='mentioned'?'selected':''}>mentioned</option></select>` : ''}
+    </label>`;
+  }).join('');
+
+  openPanel(c.name || 'Character', `
+    <div class="field"><label>Name</label><input type="text" id="ch-name" value="${esc(c.name)}"></div>
+    <div class="field"><label>Description</label><textarea id="ch-desc" rows="3">${esc(c.description || '')}</textarea></div>
+    <div class="field"><label>Backstory</label><textarea id="ch-backstory" rows="4">${esc(c.backstory || '')}</textarea></div>
+    <div class="field"><label>Personality</label><textarea id="ch-personality" rows="2">${esc(c.personality || '')}</textarea></div>
+    <div class="field"><label>Appearance</label><textarea id="ch-appearance" rows="2">${esc(c.appearance || '')}</textarea></div>
+    <div class="field"><label>Image URL</label><input type="text" id="ch-img" value="${esc(c.image_url || '')}" placeholder="Paste an image URL"></div>
+    <div class="field">
+      <label>Music References</label>
+      <div id="ch-music">${musicHtml}</div>
+      <button class="btn btn-ghost btn-sm" id="ch-add-music" style="margin-top:6px">+ Add Music</button>
+    </div>
+    <div class="field">
+      <label>Episodes</label>
+      <div id="ch-eps">${epCheckboxes}</div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="ch-notes" rows="3">${esc(c.notes || '')}</textarea></div>
+  `, `
+    <button class="btn btn-danger btn-sm" id="ch-delete">Delete Character</button>
+    <button class="btn btn-primary btn-sm" id="ch-done">Done</button>
+  `);
+
+  const saveChar = debounce(async () => {
+    const up = {
+      name: $('#ch-name').value,
+      description: $('#ch-desc').value,
+      backstory: $('#ch-backstory').value,
+      personality: $('#ch-personality').value,
+      appearance: $('#ch-appearance').value,
+      image_url: $('#ch-img').value,
+      notes: $('#ch-notes').value,
+    };
+    await db.characters.update(c.id, up);
+    Object.assign(c, up);
+    $('#panel-title').textContent = up.name || 'Character';
+    toast('Saved');
+  });
+
+  ['ch-name','ch-desc','ch-backstory','ch-personality','ch-appearance','ch-img','ch-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', saveChar);
+  });
+
+  // Music refs
+  const saveMusic = debounce(async () => {
+    const refs = [];
+    $$('#ch-music .music-ref').forEach(row => {
+      const idx = row.querySelector('[data-mi]').dataset.mi;
+      refs[idx] = refs[idx] || {};
+      row.querySelectorAll('[data-mf]').forEach(inp => refs[idx][inp.dataset.mf] = inp.value);
+    });
+    c.music_refs = refs.filter(Boolean);
+    await db.characters.update(c.id, { music_refs: c.music_refs });
+    toast('Saved');
+  });
+  $('#ch-music').addEventListener('input', saveMusic);
+
+  $$('[data-mrem]').forEach(btn => btn.onclick = async () => {
+    const idx = parseInt(btn.dataset.mrem);
+    c.music_refs = (c.music_refs || []).filter((_, i) => i !== idx);
+    await db.characters.update(c.id, { music_refs: c.music_refs });
+    openCharacterPanel(charId);
+  });
+
+  $('#ch-add-music').onclick = async () => {
+    c.music_refs = [...(c.music_refs || []), { title: '', artist: '', url: '' }];
+    await db.characters.update(c.id, { music_refs: c.music_refs });
+    openCharacterPanel(charId);
+  };
+
+  // Episode checkboxes
+  $$('#ch-eps input[type=checkbox]').forEach(cb => cb.onchange = async () => {
+    const epId = cb.dataset.epid;
+    if (cb.checked) {
+      const ce = await db.charEps.create({ character_id: charId, episode_id: epId, role: 'supporting' });
+      S.charEps[charId] = [...(S.charEps[charId] || []), ce];
+    } else {
+      const ce = (S.charEps[charId] || []).find(x => x.episode_id === epId);
+      if (ce) {
+        await db.charEps.del(ce.id);
+        S.charEps[charId] = (S.charEps[charId] || []).filter(x => x.id !== ce.id);
+      }
+    }
+    openCharacterPanel(charId);
+  });
+
+  // Role selects
+  $$('#ch-eps [data-role-ep]').forEach(sel => sel.onchange = async () => {
+    const epId = sel.dataset.roleEp;
+    const ce = (S.charEps[charId] || []).find(x => x.episode_id === epId);
+    if (ce) {
+      await db.charEps.update(ce.id, { role: sel.value });
+      ce.role = sel.value;
+    }
+  });
+
+  // Delete
+  $('#ch-delete').onclick = async () => {
+    if (await confirm('Delete this character? This cannot be undone.')) {
+      await db.characters.del(c.id);
+      S.characters = S.characters.filter(x => x.id !== c.id);
+      delete S.charEps[charId];
+      closePanel();
+      renderCharacters();
+    }
+  };
+
+  $('#ch-done').onclick = () => { closePanel(); renderCharacters(); };
+}
+
+// ===================== Research View =====================
+
+function renderResearch() {
+  const items = S.research;
+  const sourceTypes = ['le_guin','religious','philosophical','mythological','literary','other'];
+  const listHtml = items.map(r => `
+    <div class="research-item" data-id="${r.id}">
+      <span class="research-type">${esc(r.source_type || 'other')}</span>
+      <div class="research-title">${esc(r.title)}</div>
+      ${r.synopsis ? `<div class="research-synopsis">${esc(r.synopsis)}</div>` : ''}
+    </div>
+  `).join('');
+
+  $('#main').innerHTML = `
+    <div class="view">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div>
+          <h2>Research</h2>
+          <p class="subtitle">Source texts, allegories and references</p>
+        </div>
+        <button class="btn btn-primary" id="res-add">+ Add Source</button>
+      </div>
+      <div class="research-list">
+        ${listHtml || '<p style="color:var(--text-3);padding:40px 0;text-align:center">No research yet. Add your first source text.</p>'}
+      </div>
+    </div>
+  `;
+
+  $$('.research-item').forEach(el => el.onclick = () => openResearchPanel(el.dataset.id));
+
+  $('#res-add').onclick = async () => {
+    const r = await db.research.create({ title: 'New Source' });
+    S.research.unshift(r);
+    openResearchPanel(r.id);
+    renderResearch();
+  };
+}
+
+function openResearchPanel(resId) {
+  const r = S.research.find(x => x.id === resId);
+  if (!r) return;
+
+  const epOptions = S.episodes.map(ep =>
+    `<option value="${ep.id}" ${r.linked_episode_id === ep.id ? 'selected' : ''}>Ep ${ep.number}${ep.title ? ': ' + esc(ep.title) : ''}</option>`
+  ).join('');
+
+  openPanel('Research', `
+    <div class="field"><label>Title</label><input type="text" id="rs-title" value="${esc(r.title)}"></div>
+    <div class="field">
+      <label>Source Type</label>
+      <select id="rs-type">
+        <option value="le_guin" ${r.source_type==='le_guin'?'selected':''}>Le Guin</option>
+        <option value="religious" ${r.source_type==='religious'?'selected':''}>Religious Text</option>
+        <option value="philosophical" ${r.source_type==='philosophical'?'selected':''}>Philosophical</option>
+        <option value="mythological" ${r.source_type==='mythological'?'selected':''}>Mythological</option>
+        <option value="literary" ${r.source_type==='literary'?'selected':''}>Literary</option>
+        <option value="other" ${r.source_type==='other'?'selected':''}>Other</option>
+      </select>
+    </div>
+    <div class="field"><label>Author</label><input type="text" id="rs-author" value="${esc(r.source_author || '')}"></div>
+    <div class="field">
+      <label>Linked Episode</label>
+      <select id="rs-ep"><option value="">None</option>${epOptions}</select>
+    </div>
+    <div class="field"><label>Full Text / Content</label><textarea id="rs-content" rows="10" placeholder="Paste the source text here...">${esc(r.content || '')}</textarea></div>
+    <div class="field"><label>Synopsis</label><textarea id="rs-synopsis" rows="5" placeholder="A concise summary of the allegory and its moral...">${esc(r.synopsis || '')}</textarea></div>
+  `, `
+    <button class="btn btn-danger btn-sm" id="rs-delete">Delete</button>
+    <button class="btn btn-primary btn-sm" id="rs-done">Done</button>
+  `);
+
+  const saveRes = debounce(async () => {
+    const up = {
+      title: $('#rs-title').value,
+      source_type: $('#rs-type').value,
+      source_author: $('#rs-author').value,
+      linked_episode_id: $('#rs-ep').value || null,
+      content: $('#rs-content').value,
+      synopsis: $('#rs-synopsis').value,
+    };
+    await db.research.update(r.id, up);
+    Object.assign(r, up);
+    toast('Saved');
+  });
+  ['rs-title','rs-type','rs-author','rs-ep','rs-content','rs-synopsis'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', saveRes);
+    if (el) el.addEventListener('change', saveRes);
+  });
+
+  $('#rs-delete').onclick = async () => {
+    if (await confirm('Delete this research item?')) {
+      await db.research.del(r.id);
+      S.research = S.research.filter(x => x.id !== r.id);
+      closePanel();
+      renderResearch();
+    }
+  };
+  $('#rs-done').onclick = () => { closePanel(); renderResearch(); };
+}
+
+// ===================== Themes View =====================
+
+function renderThemes() {
+  const themes = S.themes;
+  const listHtml = themes.map(t => `
+    <div class="theme-row" data-id="${t.id}">
+      <input type="color" class="theme-swatch" value="${t.colour}" data-colour="${t.id}" style="background:${t.colour}">
+      <input class="theme-name-input" value="${esc(t.name)}" data-tname="${t.id}" placeholder="Theme name">
+      <input class="theme-name-input theme-desc" value="${esc(t.description || '')}" data-tdesc="${t.id}" placeholder="Description" style="font-size:12px;color:var(--text-2)">
+      <button class="btn-icon" data-tdel="${t.id}"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+  `).join('');
+
+  $('#main').innerHTML = `
+    <div class="view">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div>
+          <h2>Themes</h2>
+          <p class="subtitle">Moral and thematic threads running through the series</p>
+        </div>
+        <button class="btn btn-primary" id="theme-add">+ Add Theme</button>
+      </div>
+      <div class="theme-list">
+        ${listHtml || '<p style="color:var(--text-3);padding:40px 0;text-align:center">No themes yet.</p>'}
+      </div>
+      <div style="margin-top:24px;padding:16px;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-lg)">
+        <h3 style="margin-bottom:8px">About Themes</h3>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.6">
+          Themes are the moral and thematic threads that run through Manola Effect. Each allegory-based episode
+          carries one or more themes. Assign them to story cards to track how themes weave through the season.
+          The colour appears as a dot on each card in the storyboard.
+        </p>
+      </div>
+    </div>
+  `;
+
+  // Add theme
+  $('#theme-add').onclick = async () => {
+    const colour = COLOUR_PRESETS[S.themes.length % COLOUR_PRESETS.length];
+    const t = await db.themes.create({ name: 'New Theme', colour, sort_order: S.themes.length });
+    S.themes.push(t);
+    renderThemes();
+  };
+
+  // Edit name
+  const saveName = debounce(async (id, val) => {
+    await db.themes.update(id, { name: val });
+    const t = S.themes.find(x => x.id === id);
+    if (t) t.name = val;
+    toast('Saved');
+  });
+  $$('[data-tname]').forEach(el => el.oninput = () => saveName(el.dataset.tname, el.value));
+
+  // Edit description
+  const saveDesc = debounce(async (id, val) => {
+    await db.themes.update(id, { description: val });
+    const t = S.themes.find(x => x.id === id);
+    if (t) t.description = val;
+    toast('Saved');
+  });
+  $$('[data-tdesc]').forEach(el => el.oninput = () => saveDesc(el.dataset.tdesc, el.value));
+
+  // Edit colour
+  $$('[data-colour]').forEach(el => el.oninput = debounce(async () => {
+    const id = el.dataset.colour;
+    await db.themes.update(id, { colour: el.value });
+    const t = S.themes.find(x => x.id === id);
+    if (t) t.colour = el.value;
+    toast('Saved');
+  }, 300));
+
+  // Delete
+  $$('[data-tdel]').forEach(btn => btn.onclick = async () => {
+    const id = btn.dataset.tdel;
+    if (await confirm('Delete this theme?')) {
+      await db.themes.del(id);
+      S.themes = S.themes.filter(x => x.id !== id);
+      renderThemes();
+    }
+  });
+}
+
+// ===================== Settings View =====================
+
+function renderSettings() {
+  const s = S.series;
+  if (!s) return;
+
+  $('#main').innerHTML = `
+    <div class="view">
+      <h2>Settings</h2>
+      <p class="subtitle">Series configuration</p>
+
+      <div class="settings-section">
+        <h3>Series Details</h3>
+        <div class="field"><label>Title</label><input type="text" id="set-title" value="${esc(s.title)}"></div>
+        <div class="field"><label>Logline</label><textarea id="set-logline" rows="2">${esc(s.logline || '')}</textarea></div>
+        <div class="field"><label>Premise</label><textarea id="set-premise" rows="3">${esc(s.premise || '')}</textarea></div>
+        <div class="field"><label>Central Question</label><textarea id="set-cq" rows="2">${esc(s.central_question || '')}</textarea></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Episodes</h3>
+        <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">Changing the episode count adds or removes episodes at the end of the season.</p>
+        <div class="counter">
+          <button id="ep-minus">&minus;</button>
+          <span id="ep-count">${S.episodes.length}</span>
+          <button id="ep-plus">+</button>
+          <span style="font-size:13px;color:var(--text-2);margin-left:8px">episodes</span>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Default Act Structure</h3>
+        <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">New episodes use this many acts. Individual episodes can override it.</p>
+        <div class="counter">
+          <button id="act-minus">&minus;</button>
+          <span id="act-count">${s.default_act_count || 3}</span>
+          <button id="act-plus">+</button>
+          <span style="font-size:13px;color:var(--text-2);margin-left:8px">acts per episode</span>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>World Rules</h3>
+        <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">The constraints and rules of the story's universe.</p>
+        <textarea id="set-rules" rows="6" placeholder="What are the rules of this world?">${esc(s.world_rules || '')}</textarea>
+      </div>
+    </div>
+  `;
+
+  const saveSetting = debounce(async (field, val) => {
+    await db.series.update(s.id, { [field]: val });
+    s[field] = val;
+    toast('Saved');
+  });
+  ['set-title:title','set-logline:logline','set-premise:premise','set-cq:central_question','set-rules:world_rules'].forEach(pair => {
+    const [id, field] = pair.split(':');
+    const el = document.getElementById(id);
+    if (el) el.oninput = () => saveSetting(field, el.value);
+  });
+
+  // Episode count
+  $('#ep-minus').onclick = async () => {
+    if (S.episodes.length <= 1) return;
+    const last = S.episodes[S.episodes.length - 1];
+    if (await confirm(`Remove Episode ${last.number}${last.title ? ' (' + last.title + ')' : ''}?`)) {
+      await db.episodes.del(last.id);
+      S.episodes.pop();
+      delete S.cards[last.id];
+      await db.series.update(s.id, { episode_count: S.episodes.length });
+      s.episode_count = S.episodes.length;
+      renderSettings();
+    }
+  };
+  $('#ep-plus').onclick = async () => {
+    const num = S.episodes.length + 1;
+    const ep = await db.episodes.create({ number: num, act_count: s.default_act_count || 3 });
+    S.episodes.push(ep);
+    await db.series.update(s.id, { episode_count: S.episodes.length });
+    s.episode_count = S.episodes.length;
+    renderSettings();
+  };
+
+  // Act count
+  $('#act-minus').onclick = async () => {
+    if ((s.default_act_count || 3) <= 1) return;
+    const n = (s.default_act_count || 3) - 1;
+    await db.series.update(s.id, { default_act_count: n });
+    s.default_act_count = n;
+    $('#act-count').textContent = n;
+  };
+  $('#act-plus').onclick = async () => {
+    if ((s.default_act_count || 3) >= 7) return;
+    const n = (s.default_act_count || 3) + 1;
+    await db.series.update(s.id, { default_act_count: n });
+    s.default_act_count = n;
+    $('#act-count').textContent = n;
+  };
+}
+
+// ===================== Global Events =====================
+
+$('#panel-overlay').onclick = closePanel;
+$('#panel-close').onclick = closePanel;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+$$('.nav-item').forEach(n => n.onclick = () => navigate(n.dataset.view));
+
+window.addEventListener('hashchange', handleRoute);
+
+// ===================== Init =====================
+
+(async () => {
+  try {
+    await loadAll();
+    handleRoute();
+  } catch (err) {
+    console.error('Init error:', err);
+    $('#main').innerHTML = `<div class="view"><h2>Connection Error</h2><p style="color:var(--text-2);margin-top:8px">Could not connect to the database. Check the console for details.</p></div>`;
+  }
+})();
+</script>
+</body>
+</html>
