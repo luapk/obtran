@@ -163,17 +163,27 @@ select{cursor:pointer}
 .dash-stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:var(--border)}
 .dash-stat{padding:20px 24px;border-right:var(--border-thin);position:relative}
 .dash-stat:last-child{border-right:none}
+.dash-stat:nth-child(1){background:var(--red);color:var(--white)}
+.dash-stat:nth-child(1) .t-num{color:var(--white)}
+.dash-stat:nth-child(1) .t-label{color:rgba(255,255,255,.7)}
+.dash-stat:nth-child(2){background:var(--yellow)}
+.dash-stat:nth-child(2) .t-num{color:var(--black)}
+.dash-stat:nth-child(3){background:var(--black);color:var(--white)}
+.dash-stat:nth-child(3) .t-num{color:var(--white)}
+.dash-stat:nth-child(3) .t-label{color:rgba(255,255,255,.5)}
+.dash-stat:nth-child(4){background:var(--green)}
+.dash-stat:nth-child(4) .t-num{color:var(--black)}
 .dash-stat .t-num{color:var(--black)}
 .dash-stat .t-label{margin-top:4px}
 
-.dash-banner{display:flex;border-bottom:var(--border)}
+.dash-banner{display:flex;border-bottom:var(--border);background:var(--black);color:var(--white)}
 .dash-banner-text{flex:1;padding:14px 24px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center}
 .dash-banner-cta{padding:14px 24px;background:var(--yellow);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;cursor:pointer;border-left:var(--border)}
 
 .ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .ep-card{padding:24px;border:var(--border-thin);cursor:pointer;transition:background .15s;position:relative;display:flex;gap:16px}
 .ep-card:hover{background:var(--grey-bg)}
-.ep-num-big{font-size:48px;font-weight:900;letter-spacing:-0.03em;line-height:1;color:var(--black);flex-shrink:0}
+.ep-num-big{font-size:48px;font-weight:900;letter-spacing:-0.03em;line-height:1;color:var(--white);flex-shrink:0;background:var(--black);width:72px;height:72px;display:flex;align-items:center;justify-content:center}
 .ep-card-body{flex:1;min-width:0}
 .ep-card-title{font-size:16px;font-weight:800;letter-spacing:-0.01em}
 .ep-card-allegory{font-size:12px;color:var(--grey);margin-top:4px}
@@ -208,6 +218,9 @@ select{cursor:pointer}
 .sb-grid{display:grid;gap:0;border-bottom:var(--border)}
 .sb-corner{background:var(--black);color:var(--white);padding:12px;font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;display:flex;align-items:center;justify-content:center;border:var(--border-thin)}
 .sb-scene-header{background:var(--grey-bg);padding:12px 14px;font-family:var(--mono);font-size:10px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:.12em;border:var(--border-thin)}
+.sb-scene-header:nth-of-type(2){background:var(--yellow)}
+.sb-scene-header:nth-of-type(4){background:var(--green)}
+.sb-scene-header:nth-of-type(6){background:var(--red);color:var(--white)}
 .sb-thread-label{padding:12px 14px;font-family:var(--mono);font-size:11px;font-weight:700;display:flex;align-items:flex-start;justify-content:center;min-width:50px;letter-spacing:.06em;border:var(--border-thin)}
 .sb-thread-label.thread-a{background:var(--thread-a);color:var(--white)}
 .sb-thread-label.thread-b{background:var(--thread-b);color:var(--black)}
@@ -274,7 +287,10 @@ select{cursor:pointer}
 .research-list{display:flex;flex-direction:column}
 .research-item{padding:20px 24px;border-bottom:var(--border-thin);cursor:pointer;transition:background .15s;display:flex;gap:20px;align-items:flex-start}
 .research-item:hover{background:var(--grey-bg)}
-.research-num{font-size:32px;font-weight:900;letter-spacing:-0.02em;color:var(--grey-light);flex-shrink:0;width:48px}
+.research-num{font-size:20px;font-weight:900;letter-spacing:-0.02em;color:var(--white);flex-shrink:0;width:48px;height:48px;background:var(--black);display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.research-item:nth-child(3n+1) .research-num{background:var(--red)}
+.research-item:nth-child(3n+2) .research-num{background:var(--yellow);color:var(--black)}
+.research-item:nth-child(3n+3) .research-num{background:var(--black)}
 .research-type{font-family:var(--mono);font-size:9px;padding:4px 10px;border:1px solid var(--black);font-weight:700;text-transform:uppercase;letter-spacing:.1em;display:inline-block;margin-bottom:8px}
 .research-title{font-size:16px;font-weight:800;letter-spacing:-0.01em}
 .research-synopsis{font-size:13px;color:var(--grey);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -673,7 +689,7 @@ function renderDashboard() {
       </div>
 
       <div class="section-header">
-        <div class="section-header-left"><span class="t-section">Selected Episodes</span></div>
+        <div class="section-header-left" style="background:var(--yellow)"><span class="t-section">Selected Episodes</span></div>
         <div class="section-header-title"><span class="t-label">${epCount} total</span></div>
       </div>
       <div class="ep-grid">
@@ -681,7 +697,7 @@ function renderDashboard() {
       </div>
 
       <div class="arc-section">
-        <div class="t-section" style="margin-bottom:12px">Season Arc</div>
+        <div class="t-section" style="margin-bottom:12px"><span style="background:var(--red);color:var(--white);padding:4px 10px">Season Arc</span></div>
         <div style="border:var(--border);padding:24px">
           <textarea class="inline-edit" style="width:100%;min-height:60px" data-arc="premise" placeholder="Describe the overarching premise of the season...">${esc(S.seasonArc?.premise || '')}</textarea>
           <textarea class="inline-edit" style="width:100%;min-height:40px;margin-top:8px" data-arc="central_question" placeholder="What central question does the season ask?">${esc(S.seasonArc?.central_question || '')}</textarea>
@@ -1030,7 +1046,7 @@ async function renderSandbox() {
           <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
           Back
         </div>
-        <div style="padding:0 20px;height:48px;display:flex;align-items:center;font-weight:900;font-size:18px;flex:1">Sandbox</div>
+        <div style="padding:0 20px;height:48px;display:flex;align-items:center;font-weight:900;font-size:18px;flex:1;background:var(--blue);color:var(--white)">Sandbox</div>
         <select id="sandbox-ep" style="border-left:var(--border)">${epOptions}</select>
         <div style="padding:0 16px;height:48px;display:flex;align-items:center;border-left:var(--border-thin)">
           <button class="btn btn-black btn-sm" id="sandbox-add">+ New Card</button>
@@ -1283,7 +1299,7 @@ function renderResearch() {
   $('#main').innerHTML = `
     <div class="view">
       <div class="section-header">
-        <div class="section-header-left"><span class="t-section">Source Texts</span></div>
+        <div class="section-header-left" style="background:var(--green)"><span class="t-section">Source Texts</span></div>
         <div class="section-header-title">
           <h2>Research</h2>
           <span class="t-label">${items.length} sources</span>
@@ -1457,7 +1473,7 @@ function renderSettings() {
   $('#main').innerHTML = `
     <div class="view">
       <div class="section-header">
-        <div class="section-header-left"><span class="t-section">Configuration</span></div>
+        <div class="section-header-left" style="background:var(--black)"><span class="t-section" style="color:var(--white)">Configuration</span></div>
         <div class="section-header-title"><h2>Settings</h2></div>
       </div>
 
