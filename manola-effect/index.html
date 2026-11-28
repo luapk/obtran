@@ -157,6 +157,8 @@ select{cursor:pointer}
 .dash-hero{border-bottom:var(--border);padding:40px;display:flex;gap:40px;align-items:flex-start}
 .dash-hero-text{flex:1}
 .dash-hero-img{width:340px;height:220px;flex-shrink:0}
+.mb-thumb:hover .mb-del{opacity:1!important}
+.mb-add:hover{border-color:var(--pink)!important;color:var(--pink)!important}
 .series-title-input{font-size:clamp(32px,5vw,56px);font-weight:700;letter-spacing:-0.03em;line-height:.92;width:100%;border:none;background:transparent;color:var(--black);outline:none}
 .series-title-input::placeholder{color:var(--grey-light)}
 .series-logline-input{font-size:15px;width:100%;border:none;background:transparent;color:var(--grey);outline:none;margin-top:12px;min-height:24px}
@@ -468,6 +470,7 @@ const S = {
   themes: [],
   research: [],
   researchThemes: [],
+  moodBoard: [],
   cards: {},
   cardThemes: {},
   charEps: {},
@@ -527,10 +530,11 @@ const db = {
   arc: tbl('season_arc'),
   continuity: tbl('continuity'),
   researchThemes: tbl('research_themes'),
+  moodBoard: tbl('mood_board_images'),
 };
 
 async function loadAll() {
-  const [seriesArr, episodes, characters, themes, research, charEps, arc, researchThemes] = await Promise.all([
+  const [seriesArr, episodes, characters, themes, research, charEps, arc, researchThemes, moodBoard] = await Promise.all([
     db.series.list(),
     db.episodes.list({ order: 'number' }),
     db.characters.list({ order: 'name' }),
@@ -539,6 +543,7 @@ async function loadAll() {
     db.charEps.list(),
     db.arc.list(),
     db.researchThemes.list(),
+    db.moodBoard.list({ order: 'sort_order' }),
   ]);
   S.series = seriesArr[0] || null;
   S.episodes = episodes;
@@ -546,6 +551,7 @@ async function loadAll() {
   S.themes = themes;
   S.research = research;
   S.researchThemes = researchThemes;
+  S.moodBoard = moodBoard;
   S.seasonArc = arc[0] || null;
   S.charEps = {};
   charEps.forEach(ce => {
@@ -684,10 +690,19 @@ function renderDashboard() {
             <button class="btn btn-white" onclick="navigate('characters')">Characters</button>
           </div>
         </div>
-        <div class="placeholder-img dash-hero-img" id="mood-board-area" style="cursor:pointer" title="Set up mood board">
-          <div style="text-align:center">
-            <div class="t-label" style="margin-bottom:8px">Mood Board</div>
-            <div style="font-size:11px;color:var(--grey)">Click to configure</div>
+        <div class="dash-hero-img" id="mood-board-area" style="position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;padding:4px;border:var(--border-thin);background:var(--grey-bg)">
+          ${S.moodBoard.filter(m => m.series_id === s.id).sort((a,b) => (a.sort_order||0) - (b.sort_order||0)).map(m => `
+            <div class="mb-thumb" style="position:relative;width:72px;height:72px;flex-shrink:0">
+              <img src="${esc(m.file_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:3px" alt="${esc(m.file_name||'')}">
+              <button class="mb-del" data-mid="${m.id}" title="Remove" style="position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--black);color:var(--white);border:none;cursor:pointer;font-size:11px;line-height:18px;text-align:center;padding:0;opacity:0;transition:opacity .15s">&times;</button>
+            </div>
+          `).join('')}
+          <label class="mb-add" style="width:72px;height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px dashed var(--grey-light);border-radius:3px;cursor:pointer;color:var(--grey);font-size:22px;transition:border-color .15s,color .15s" title="Add images">
+            +
+            <input type="file" accept="image/*" multiple style="display:none" id="mb-upload">
+          </label>
+          <div style="position:absolute;bottom:4px;left:4px;right:4px;pointer-events:none">
+            <div class="t-label" style="font-size:8px;color:var(--grey-light)">Mood Board</div>
           </div>
         </div>
       </div>
@@ -750,6 +765,42 @@ function renderDashboard() {
     toast('Saved');
   });
   $$('[data-arc]').forEach(el => el.oninput = () => saveArc(el.dataset.arc, el.value));
+
+  const mbInput = $('#mb-upload');
+  if (mbInput) mbInput.onchange = async (e) => {
+    const files = [...e.target.files];
+    if (!files.length) return;
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) { toast('Only images allowed'); continue; }
+      const ext = file.name.split('.').pop();
+      const path = `moodboard/${S.series.id}/${Date.now()}-${Math.random().toString(36).slice(2,6)}.${ext}`;
+      const { error } = await sb.storage.from('uploads').upload(path, file);
+      if (error) { toast('Upload failed: ' + error.message); continue; }
+      const { data: urlData } = sb.storage.from('uploads').getPublicUrl(path);
+      const rec = await db.moodBoard.create({ series_id: S.series.id, file_url: urlData.publicUrl, file_name: file.name, sort_order: S.moodBoard.length });
+      S.moodBoard.push(rec);
+    }
+    toast(files.length > 1 ? `${files.length} images added` : 'Image added');
+    renderDashboard();
+  };
+  $$('.mb-del').forEach(btn => btn.onclick = async (e) => {
+    e.stopPropagation();
+    const mid = btn.dataset.mid;
+    const img = S.moodBoard.find(m => m.id === mid);
+    if (!img) return;
+    const path = img.file_url.split('/uploads/')[1];
+    if (path) await sb.storage.from('uploads').remove([decodeURIComponent(path)]);
+    await db.moodBoard.del(mid);
+    S.moodBoard = S.moodBoard.filter(m => m.id !== mid);
+    toast('Image removed');
+    renderDashboard();
+  });
+  const mbArea = $('#mood-board-area');
+  if (mbArea) {
+    mbArea.ondragover = (e) => { e.preventDefault(); mbArea.style.borderColor = 'var(--pink)'; };
+    mbArea.ondragleave = () => { mbArea.style.borderColor = ''; };
+    mbArea.ondrop = (e) => { e.preventDefault(); mbArea.style.borderColor = ''; if (mbInput) { mbInput.files = e.dataTransfer.files; mbInput.dispatchEvent(new Event('change')); } };
+  }
 
   $$('textarea.inline-edit, textarea.series-logline-input').forEach(ta => {
     const resize = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
