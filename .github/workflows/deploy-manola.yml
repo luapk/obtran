@@ -1,4 +1,4 @@
-name: Deploy Manola Effect to GitHub Pages
+name: Deploy Manelo Effect to GitHub Pages
 
 on:
   push:
