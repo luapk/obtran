@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manelo Effect</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Courier+Prime:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=DM+Sans:wght@400;500;700;900&family=Outfit:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <style>
@@ -163,17 +163,13 @@ select{cursor:pointer}
 .dash-stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:var(--border)}
 .dash-stat{padding:20px 24px;border-right:var(--border-thin);position:relative}
 .dash-stat:last-child{border-right:none}
-.dash-stat:nth-child(1){background:var(--red);color:var(--white)}
-.dash-stat:nth-child(1) .t-num{color:var(--white)}
-.dash-stat:nth-child(1) .t-label{color:rgba(255,255,255,.7)}
-.dash-stat:nth-child(2){background:var(--yellow)}
-.dash-stat:nth-child(2) .t-num{color:var(--black)}
-.dash-stat:nth-child(3){background:var(--black);color:var(--white)}
-.dash-stat:nth-child(3) .t-num{color:var(--white)}
-.dash-stat:nth-child(3) .t-label{color:rgba(255,255,255,.5)}
-.dash-stat:nth-child(4){background:var(--green)}
-.dash-stat:nth-child(4) .t-num{color:var(--black)}
-.dash-stat .t-num{color:var(--black)}
+.dash-stat{background:#ebebeb}
+.dash-stat .t-num{color:var(--black);font-size:72px;font-weight:900;line-height:1;letter-spacing:-0.04em}
+.dash-stat:nth-child(1) .t-num{font-family:Inter,sans-serif}
+.dash-stat:nth-child(2) .t-num{font-family:'Space Grotesk',sans-serif}
+.dash-stat:nth-child(3) .t-num{font-family:'DM Sans',sans-serif}
+.dash-stat:nth-child(4) .t-num{font-family:'Outfit',sans-serif}
+.dash-stat .t-label{color:var(--grey)}
 .dash-stat .t-label{margin-top:4px}
 
 .dash-banner{display:flex;border-bottom:var(--border);background:var(--black);color:var(--white)}
@@ -668,18 +664,22 @@ function renderDashboard() {
         <div class="dash-stat">
           <div class="t-num">${String(epCount).padStart(2,'0')}</div>
           <div class="t-label">Episodes</div>
+          <div style="font-family:var(--mono);font-size:9px;color:#aaa;margin-top:8px;letter-spacing:.08em;text-transform:uppercase">Inter</div>
         </div>
         <div class="dash-stat">
           <div class="t-num">${String(charCount).padStart(2,'0')}</div>
           <div class="t-label">Characters</div>
+          <div style="font-family:var(--mono);font-size:9px;color:#aaa;margin-top:8px;letter-spacing:.08em;text-transform:uppercase">Space Grotesk</div>
         </div>
         <div class="dash-stat">
           <div class="t-num">${String(themeCount).padStart(2,'0')}</div>
           <div class="t-label">Themes</div>
+          <div style="font-family:var(--mono);font-size:9px;color:#aaa;margin-top:8px;letter-spacing:.08em;text-transform:uppercase">DM Sans</div>
         </div>
         <div class="dash-stat">
           <div class="t-num">${String(resCount).padStart(2,'0')}</div>
           <div class="t-label">Sources</div>
+          <div style="font-family:var(--mono);font-size:9px;color:#aaa;margin-top:8px;letter-spacing:.08em;text-transform:uppercase">Outfit</div>
         </div>
       </div>
 
