@@ -1,0 +1,5 @@
+{
+  "installCommand": "echo no dependencies",
+  "buildCommand": "echo static site",
+  "outputDirectory": "."
+}
