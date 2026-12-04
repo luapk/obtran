@@ -164,17 +164,23 @@ select{cursor:pointer}
 .series-logline-input{font-size:15px;width:100%;border:none;background:transparent;color:var(--grey);outline:none;margin-top:12px;min-height:24px}
 .series-logline-input::placeholder{color:var(--grey-light)}
 
-.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:var(--border)}
-.dash-stat{padding:20px 24px;border-right:var(--border-thin);position:relative}
-.dash-stat:last-child{border-right:none}
-.dash-stat{background:#ebebeb}
-.dash-stat .t-num{color:var(--black);font-size:72px;font-weight:700;line-height:1;letter-spacing:-0.04em}
-.dash-stat .t-label{color:var(--grey)}
-.dash-stat .t-label{margin-top:4px}
-
-.dash-banner{display:flex;border-bottom:var(--border);background:var(--black);color:var(--white)}
-.dash-banner-text{flex:1;padding:14px 24px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center}
-.dash-banner-cta{padding:14px 24px;background:var(--yellow);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;cursor:pointer;border-left:var(--border)}
+.dash-blocks{display:flex;flex-direction:column}
+.dash-block{border-bottom:var(--border)}
+.dash-block-header{
+  display:flex;align-items:center;gap:20px;padding:20px 32px;cursor:pointer;
+  transition:background .15s;user-select:none;
+}
+.dash-block-header:hover{background:var(--grey-bg)}
+.dash-block-num{font-size:56px;font-weight:700;line-height:1;letter-spacing:-0.04em;color:var(--black);min-width:80px}
+.dash-block-label{flex:1;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.dash-block-accent{width:6px;height:40px;border-radius:3px;flex-shrink:0}
+.dash-block-chevron{
+  width:28px;height:28px;stroke:var(--grey);fill:none;stroke-width:2;flex-shrink:0;
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
+.dash-block.open .dash-block-chevron{transform:rotate(180deg)}
+.dash-block-body{overflow:hidden;transition:height .4s cubic-bezier(.4,0,.2,1);height:0}
+.dash-block-inner{padding:0 32px 28px}
 
 .ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .ep-card{padding:24px;border:var(--border-thin);cursor:pointer;transition:background .15s;position:relative;display:flex;gap:16px}
@@ -272,7 +278,7 @@ select{cursor:pointer}
 .panel-foot{padding:14px 20px;border-top:var(--border);display:flex;gap:8px;justify-content:space-between}
 
 /* --- Characters --- */
-.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px}
 .char-card{padding:24px;border:var(--border-thin);cursor:pointer;transition:background .15s}
 .char-card:hover{background:var(--grey-bg)}
 .char-avatar{width:64px;height:64px;background:var(--grey-bg);border:var(--border-thin);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--grey);margin-bottom:14px;overflow:hidden}
@@ -395,7 +401,9 @@ select{cursor:pointer}
   #nav-toggle{display:flex}
   .dash-hero{flex-direction:column;padding:24px}
   .dash-hero-img{width:100%;height:160px}
-  .dash-stats{grid-template-columns:repeat(2,1fr)}
+  .dash-block-header{padding:16px 20px;gap:14px}
+  .dash-block-num{font-size:40px;min-width:56px}
+  .dash-block-inner{padding:0 20px 20px}
   .ep-grid{grid-template-columns:1fr}
   .sb-topbar{flex-direction:column}
   .sb-topbar>*{width:100%}
@@ -707,43 +715,83 @@ function renderDashboard() {
         </div>
       </div>
 
-      <div class="dash-stats">
-        <div class="dash-stat">
-          <div class="t-num">${String(epCount).padStart(2,'0')}</div>
-          <div class="t-label">Episodes</div>
+      <div class="dash-blocks">
+        <div class="dash-block" data-block="episodes">
+          <div class="dash-block-header">
+            <div class="dash-block-accent" style="background:var(--yellow)"></div>
+            <div class="dash-block-num">${String(epCount).padStart(2,'0')}</div>
+            <div class="dash-block-label">Episodes</div>
+            <svg class="dash-block-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="dash-block-body"><div class="dash-block-inner">
+            <div style="border:var(--border);padding:20px;margin-bottom:16px">
+              <textarea class="inline-edit" style="width:100%;min-height:50px" data-arc="premise" placeholder="Describe the overarching premise of the season...">${esc(S.seasonArc?.premise || '')}</textarea>
+              <textarea class="inline-edit" style="width:100%;min-height:36px;margin-top:8px" data-arc="central_question" placeholder="What central question does the season ask?">${esc(S.seasonArc?.central_question || '')}</textarea>
+            </div>
+            <div class="ep-grid">${episodeCards}</div>
+          </div></div>
         </div>
-        <div class="dash-stat">
-          <div class="t-num">${String(charCount).padStart(2,'0')}</div>
-          <div class="t-label">Characters</div>
-        </div>
-        <div class="dash-stat">
-          <div class="t-num">${String(themeCount).padStart(2,'0')}</div>
-          <div class="t-label">Themes</div>
-        </div>
-        <div class="dash-stat">
-          <div class="t-num">${String(resCount).padStart(2,'0')}</div>
-          <div class="t-label">Sources</div>
-        </div>
-      </div>
 
-      <div class="dash-banner">
-        <div class="dash-banner-text">Season 1 &middot; ${epCount} Episodes &middot; ${charCount} Characters</div>
-        <div class="dash-banner-cta" onclick="navigate('sandbox')">Open Sandbox <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
-      </div>
+        <div class="dash-block" data-block="characters">
+          <div class="dash-block-header">
+            <div class="dash-block-accent" style="background:var(--pink)"></div>
+            <div class="dash-block-num">${String(charCount).padStart(2,'0')}</div>
+            <div class="dash-block-label">Characters</div>
+            <svg class="dash-block-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="dash-block-body"><div class="dash-block-inner">
+            <div class="char-grid">${S.characters.map(c => {
+              const eps = (S.charEps[c.id] || []).length;
+              const initial = (c.name || '?')[0].toUpperCase();
+              return `<div class="char-card" data-id="${c.id}">
+                <div class="char-avatar">${c.image_url ? `<img src="${esc(c.image_url)}" alt="">` : initial}</div>
+                <div class="char-name">${esc(c.name)}</div>
+                <div class="char-desc">${esc(c.description || '')}</div>
+                <div class="char-eps">${eps ? eps + ' ep' + (eps>1?'s':'') : ''}</div>
+              </div>`;
+            }).join('')}</div>
+            <button class="btn btn-white btn-sm" style="margin-top:12px" onclick="navigate('characters')">Manage Characters</button>
+          </div></div>
+        </div>
 
-      <div class="section-header">
-        <div class="section-header-left" style="background:var(--yellow)"><span class="t-section">Selected Episodes</span></div>
-        <div class="section-header-title"><span class="t-label">${epCount} total</span></div>
-      </div>
-      <div class="ep-grid">
-        ${episodeCards}
-      </div>
+        <div class="dash-block" data-block="themes">
+          <div class="dash-block-header">
+            <div class="dash-block-accent" style="background:var(--purple)"></div>
+            <div class="dash-block-num">${String(themeCount).padStart(2,'0')}</div>
+            <div class="dash-block-label">Themes</div>
+            <svg class="dash-block-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="dash-block-body"><div class="dash-block-inner">
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              ${S.themes.map(t => `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:var(--border-thin);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">
+                <span style="width:10px;height:10px;border-radius:50%;background:${t.colour};flex-shrink:0"></span>
+                ${esc(t.name)}
+              </span>`).join('')}
+            </div>
+            <button class="btn btn-white btn-sm" style="margin-top:12px" onclick="navigate('themes')">Manage Themes</button>
+          </div></div>
+        </div>
 
-      <div class="arc-section">
-        <div class="t-section" style="margin-bottom:12px"><span style="background:var(--purple);color:var(--white);padding:4px 10px">Season Arc</span></div>
-        <div style="border:var(--border);padding:24px">
-          <textarea class="inline-edit" style="width:100%;min-height:60px" data-arc="premise" placeholder="Describe the overarching premise of the season...">${esc(S.seasonArc?.premise || '')}</textarea>
-          <textarea class="inline-edit" style="width:100%;min-height:40px;margin-top:8px" data-arc="central_question" placeholder="What central question does the season ask?">${esc(S.seasonArc?.central_question || '')}</textarea>
+        <div class="dash-block" data-block="sources">
+          <div class="dash-block-header">
+            <div class="dash-block-accent" style="background:var(--green)"></div>
+            <div class="dash-block-num">${String(resCount).padStart(2,'0')}</div>
+            <div class="dash-block-label">Sources</div>
+            <svg class="dash-block-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="dash-block-body"><div class="dash-block-inner">
+            ${S.research.length ? S.research.map(r => {
+              const rTags = S.researchThemes.filter(rt => rt.research_id === r.id);
+              const tagHtml = rTags.map(rt => { const th = S.themes.find(t => t.id === rt.theme_id); return th ? `<span style="background:${th.colour};color:var(--white);padding:1px 6px;font-size:9px;border-radius:2px">${esc(th.name)}</span>` : ''; }).join('');
+              return `<div class="research-item" data-id="${r.id}" style="padding:12px 0;border-bottom:var(--border-thin);cursor:pointer;display:flex;align-items:center;gap:12px">
+                <span style="font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--grey-light);padding:2px 8px;flex-shrink:0">${esc(r.source_type || 'other')}</span>
+                <span style="font-weight:600;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.title)}</span>
+                ${r.ai_analysis ? '<span style="font-family:var(--mono);font-size:9px;border:1px solid var(--purple);color:var(--purple);padding:2px 6px">Analysed</span>' : ''}
+                ${tagHtml}
+              </div>`;
+            }).join('') : '<p class="t-prompt">No sources yet</p>'}
+            <button class="btn btn-white btn-sm" style="margin-top:12px" onclick="navigate('research')">Manage Sources</button>
+          </div></div>
         </div>
       </div>
     </div>
@@ -807,6 +855,32 @@ function renderDashboard() {
     resize();
     ta.addEventListener('input', resize);
   });
+
+  $$('.dash-block-header').forEach(hdr => {
+    hdr.onclick = () => {
+      const block = hdr.parentElement;
+      const body = block.querySelector('.dash-block-body');
+      const inner = body.querySelector('.dash-block-inner');
+      if (block.classList.contains('open')) {
+        body.style.height = body.scrollHeight + 'px';
+        requestAnimationFrame(() => { body.style.height = '0'; });
+        block.classList.remove('open');
+      } else {
+        const h = inner.offsetHeight;
+        body.style.height = '0';
+        requestAnimationFrame(() => { body.style.height = h + 'px'; });
+        block.classList.add('open');
+        body.addEventListener('transitionend', function handler() {
+          body.style.height = 'auto';
+          body.removeEventListener('transitionend', handler);
+          $$('textarea.inline-edit').forEach(ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; });
+        });
+      }
+    };
+  });
+
+  $$('.research-item').forEach(el => el.onclick = () => openResearchPanel(el.dataset.id));
+  $$('.char-card').forEach(el => el.onclick = () => navigate('character', { id: el.dataset.id }));
 }
 
 // ===================== Storyboard View =====================
