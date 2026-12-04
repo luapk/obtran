@@ -1475,6 +1475,7 @@ function renderResearch() {
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span class="research-type">${esc(r.source_type || 'other')}</span>
           ${r.file_name ? `<span class="research-type" style="border-color:#999;color:#999">${esc(r.file_name)}</span>` : ''}
+          ${r.ai_analysis ? `<span class="research-type" style="border-color:var(--purple);color:var(--purple)">Analysed</span>` : ''}
         </div>
         <div class="research-title">${esc(r.title)}</div>
         ${r.synopsis ? `<div class="research-synopsis">${esc(r.synopsis)}</div>` : '<div class="t-prompt">Add a synopsis of this source</div>'}
@@ -1553,6 +1554,16 @@ function openResearchPanel(resId) {
     </div>
     <div class="field"><label>Full Text / Content</label><textarea id="rs-content" rows="10" placeholder="Paste the source text here...">${esc(r.content || '')}</textarea></div>
     <div class="field"><label>Synopsis</label><textarea id="rs-synopsis" rows="5" placeholder="A concise summary of the allegory and its moral...">${esc(r.synopsis || '')}</textarea></div>
+    <div class="field">
+      <label>AI Script Analysis</label>
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+        <button class="detect-btn" id="rs-analyse" style="background:var(--purple);border-color:var(--purple)">
+          ${r.ai_analysis ? 'Re-analyse' : 'Analyse for Scriptwriting'}
+        </button>
+        <span class="t-label" id="rs-analyse-status"></span>
+      </div>
+      ${r.ai_analysis ? `<div id="rs-analysis-display" style="background:var(--grey-bg);border:var(--border-thin);padding:16px;font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:400px;overflow-y:auto;margin-bottom:4px">${esc(r.ai_analysis)}</div>` : '<div id="rs-analysis-display"></div>'}
+    </div>
     <div class="field">
       <label>Themes</label>
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
@@ -1656,6 +1667,46 @@ function openResearchPanel(resId) {
     status.textContent = added ? `Added ${added} theme${added > 1 ? 's' : ''}` : 'No new themes detected';
     setTimeout(() => { if (status) status.textContent = ''; }, 2500);
     refreshThemeToggles();
+  };
+
+  // AI analysis
+  $('#rs-analyse').onclick = async () => {
+    const content = $('#rs-content')?.value || '';
+    const synopsis = $('#rs-synopsis')?.value || '';
+    if (!content.trim() && !synopsis.trim()) { toast('Add content or synopsis first'); return; }
+    const status = $('#rs-analyse-status');
+    const btn = $('#rs-analyse');
+    btn.disabled = true;
+    btn.textContent = 'Analysing...';
+    status.textContent = '';
+    try {
+      const res = await fetch(SB_URL + '/functions/v1/analyse-research', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: r.title,
+          content,
+          synopsis,
+          source_type: r.source_type,
+          source_author: r.source_author,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Analysis failed');
+      r.ai_analysis = data.analysis;
+      await db.research.update(r.id, { ai_analysis: data.analysis });
+      const display = $('#rs-analysis-display');
+      if (display) {
+        display.style.cssText = 'background:var(--grey-bg);border:var(--border-thin);padding:16px;font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:400px;overflow-y:auto;margin-bottom:4px';
+        display.textContent = data.analysis;
+      }
+      btn.textContent = 'Re-analyse';
+      toast('Analysis complete');
+    } catch (err) {
+      status.textContent = err.message;
+      btn.textContent = r.ai_analysis ? 'Re-analyse' : 'Analyse for Scriptwriting';
+    }
+    btn.disabled = false;
   };
 
   // Theme toggles
